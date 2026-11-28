@@ -1,0 +1,37 @@
+import {esc as h,safeURL} from './material-model.js';
+export function playerSource(raw,type){let u;try{u=new URL(safeURL(raw,true))}catch{return null}const host=u.hostname.replace(/^www\./,''),path=u.pathname;
+ if(type==='video'){
+ let id=host==='youtu.be'?path.slice(1):['youtube.com','m.youtube.com'].includes(host)?u.searchParams.get('v')||path.match(/^\/(?:embed|shorts)\/([^/]+)/)?.[1]:null;
+ if(id&&/^[\w-]{11}$/.test(id))return {kind:'frame',url:'https://www.youtube-nocookie.com/embed/'+id};
+ if(host==='vimeo.com'&&/^\/\d+\/?$/.test(path))return {kind:'frame',url:'https://player.vimeo.com/video/'+path.split('/')[1]};
+ if(/\.(mp4|webm)$/i.test(path))return {kind:'video',url:u.href};
+ }
+ if(type==='audio'&&/\.(mp3|ogg|wav|m4a)$/i.test(path))return {kind:'audio',url:u.href};
+ if(type==='pdf'&&/\.pdf$/i.test(path))return {kind:'frame',url:u.href};
+ if(['presentation','pdf'].includes(type)){
+ if(host==='docs.google.com'&&/^\/presentation\/d\/(e\/)?[\w-]+/.test(path)){const m=path.match(/^(\/presentation\/d\/(?:e\/)?[\w-]+)/)[1];return {kind:'frame',url:u.origin+m+(m.includes('/d/e/')?'/embed':'/preview')};}
+ if(host==='drive.google.com'&&/^\/file\/d\/[\w-]+/.test(path))return {kind:'frame',url:u.origin+path.match(/^(\/file\/d\/[\w-]+)/)[1]+'/preview'};
+ if(host==='canva.com'&&/^\/design\/[\w-]+\/[\w-]+\/(view|watch)/.test(path))return {kind:'frame',url:u.origin+path+'?embed'};
+ if(host==='prezi.com'&&/^\/embed\/[\w-]+/.test(path))return {kind:'frame',url:u.href};
+ if(['onedrive.live.com','1drv.ms'].includes(host)&&path.includes('/embed'))return {kind:'frame',url:u.href};
+ }
+ return null;
+}
+export function creditCard(b){const c=b.credit||{};return `<details class="mat-credit"><summary>© ${h(c.author||'Авторство')} ${c.ai?'· Створено з використанням ШІ':''}</summary><div><b>${{own:'Власний матеріал',borrowed:'Запозичений матеріал',adapted:'Адаптований матеріал'}[c.kind]||'Матеріал'}</b><p>${h(c.author||'Автора не зазначено')}</p>${c.site?`<p>${h(c.site)}</p>`:''}${c.license?`<p>Умови використання: ${h(c.license)}</p>`:''}${c.source?external(c.source,'Першоджерело'):''}</div></details>`;}
+export function external(url,label){try{return `<a href="${h(safeURL(url,true))}" target="_blank" rel="noopener noreferrer">${h(label)}</a>`}catch{return '<span>Посилання не вказано</span>'}}
+export function blockHTML(b){const title=b.title?`<h3>${h(b.title)}</h3>`:'',text=`<div class="mat-text">${h(b.text)}</div>`;let body='';
+ switch(b.type){
+ case 'divider':return '<hr>';
+ case 'heading':body=`<h2 id="mat-${h(b.id)}">${h(b.title||b.text)}</h2>`;break;
+ case 'text':case 'info':body=title+text;break;
+ case 'code':body=title+`<pre><code>${h(b.text)}</code></pre>`;break;
+ case 'table':{const rows=b.text.split('\n').filter(Boolean).map(s=>s.split('\t'));body=title+`<div class="table-wrap"><table>${rows.map((r,i)=>`<tr>${r.map(c=>`<${i?'td':'th'}>${h(c)}</${i?'td':'th'}>`).join('')}</tr>`).join('')}</table></div>`;break;}
+ case 'accordion':body=`<details><summary>${h(b.title||'Докладніше')}</summary>${text}</details>`;break;
+ case 'image':case 'banner':body=title+`<img loading="lazy" src="${h(b.url)}" alt="${h(b.alt)}">`;break;
+ case 'gallery':case 'carousel':body=title+`<div class="mat-${b.type}" ${b.type==='carousel'?'tabindex="0" aria-label="Гортайте зображення горизонтально"':''}>${b.items.map(x=>`<figure><img loading="lazy" src="${h(x.url)}" alt="${h(x.alt)}">${x.alt?`<figcaption>${h(x.alt)}</figcaption>`:''}</figure>`).join('')}</div>${b.type==='carousel'?'<p class="small">Гортайте зображення свайпом або клавішами ліворуч / праворуч.</p>':''}`;break;
+ case 'presentation':case 'pdf':case 'video':case 'audio':{const p=playerSource(b.url,b.type);body=title+(p?(p.kind==='frame'?`<iframe title="${h(b.title||'Переглядач матеріалу')}" src="${h(p.url)}" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>`:`<${p.kind} src="${h(p.url)}" controls preload="metadata"></${p.kind}>`):'<p>Це джерело відкривається на окремій сторінці.</p>')+`<p class="small">${external(b.url,'Відкрити оригінал')} · Якщо переглядач недоступний, скористайтеся посиланням.</p>`;break;}
+ default:body=title+text+external(b.url,'Відкрити матеріал');
+ }
+ return `<section class="mat-block mat-width-${h(b.width||'full')} mat-type-${h(b.type)}" style="--mat-ratio:${['16/9','4/3','1/1'].includes(b.ratio)?b.ratio:'16/9'}">${body}${creditCard(b)}</section>`;
+}
+export function materialHTML(m){return `<article class="mat-page" id="material-page"><header class="mat-hero">${m.cover?`<img src="${h(m.cover)}" alt="">`:''}<span class="eyebrow">${h(m.subject)} · ${h(m.grades.join(', '))} клас</span><h1>${h(m.title)}</h1><p>${h(m.description)}</p></header><p class="small">Автор сторінки: <b>${h(m.author_name)}</b> · ${h([m.section,m.topic].filter(Boolean).join(' / '))}${m.updated_at?' · Оновлено '+new Date(m.updated_at).toLocaleDateString('uk-UA'):''}</p>${m.blocks.filter(b=>b.type==='heading').length?`<details class="mat-toc"><summary>Зміст сторінки</summary>${m.blocks.filter(b=>b.type==='heading').map(b=>`<a href="#mat-${h(b.id)}">${h(b.title||b.text)}</a>`).join('')}</details>`:''}${m.blocks.map(blockHTML).join('')}</article>`;}

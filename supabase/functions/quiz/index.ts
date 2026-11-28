@@ -1,3 +1,4 @@
+import {materialHandler} from './material-handler.js';
 import {solveSelection} from './selection.js';
 import {studentReport,diagnosticIssues} from './diagnostics-model.js';
 import {prepareDraft} from './editor-model.js';
@@ -6,7 +7,7 @@ import {validateImport} from './admin-domain.mjs';
 import {validateTest,variant,publicQuestion,scoreQuestion,report,grade,clock,text,uid,equal,fail} from './domain.mjs';
 const URL=Deno.env.get('SUPABASE_URL')!, KEY=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const headers={'apikey':KEY,'Authorization':`Bearer ${KEY}`,'Content-Type':'application/json','Prefer':'return=representation'};
-async function db(path:string,method='GET',body?:unknown){const r=await fetch(URL+'/rest/v1/'+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok){const e=await r.json().catch(()=>({}));if(r.status===409)fail('Такий запис уже існує. Перевірте логін або повторіть запуск.',409);throw new Error(e.message||'Помилка збереження. Спробуйте ще раз.');}return r.status===204?null:await r.json();}
+async function db(path:string,method='GET',body?:unknown,extraHeaders:Record<string,string>={}){const r=await fetch(URL+'/rest/v1/'+path,{method,headers:{...headers,...extraHeaders},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok){const e=await r.json().catch(()=>({}));if(r.status===409)fail('Такий запис уже існує. Перевірте логін або повторіть запуск.',409);throw new Error(e.message||'Помилка збереження. Спробуйте ще раз.');}return r.status===204?null:await r.json();}
 async function allRows(path:string){const result=[];for(let offset=0;;offset+=1000){const page=await db(`${path}&offset=${offset}&limit=1000`);result.push(...page);if(page.length<1000)return result;}}
 const one=async(p:string)=>(await db(p))[0]??null;
 const rpc=(n:string,b:unknown)=>db('rpc/'+n,'POST',b);
@@ -36,6 +37,7 @@ async function state(raw:string){
  const q=d.questions[d.index];return {...r,question:publicQuestion(q),remainingMs:s.data.timer?Math.max(0,q.seconds*1000-(clock(s)-d.started)):null};
  }fail('Стан змінився. Оновіть сторінку.',409);
 }
+const handleMaterial=materialHandler({db,one,allRows,ids,teacher,admin,fail,limit,digest});
 async function handle(b:any,u:any,ip:string,rawAuth:string){
  if(!b||typeof b!=='object'||Array.isArray(b))fail('Неправильний формат запиту.');
  const action=b.action;
@@ -49,6 +51,7 @@ async function handle(b:any,u:any,ip:string,rawAuth:string){
  if(!u)fail('Увійдіть до кабінету.',401);await limit('password:'+u.id,10);const p=passwordValid(b.newPassword);if(p===b.currentPassword||!await verify(u,String(b.currentPassword||'')))fail('Перевірте поточний пароль. Новий має відрізнятися.');const salt=uid();const next=await db(`kd_users?id=eq.${u.id}&auth_version=eq.${u.auth_version}`,'PATCH',{password_hash:salt+':'+await password(p,salt),iterations:600000,must_change:false,auth_version:u.auth_version+1});if(!next.length)fail('Повторіть вхід.',409);return issue(next[0]);
  }
  if(u?.must_change)fail('Спочатку змініть тимчасовий пароль.',403);
+ if(typeof action==='string'&&action.startsWith('material'))return handleMaterial(b,u,ip);
  if(action==='lookup'){
  const pin=String(b.code||'');if(!/^\d{6}$/.test(pin))fail('Код має містити 6 цифр.');await limit('lookup:'+ip,150,300);const s=await one(`kd_sessions?code=eq.${pin}&status=in.(active,paused)&select=id,title,subject,classes,status,data`);if(!s)fail('Активний тест за цим кодом не знайдено.',404);return {title:s.title,subject:s.subject,classes:s.classes,status:s.status,timer:s.data.timer,scale:s.data.scale};
  }
