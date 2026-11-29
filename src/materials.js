@@ -70,5 +70,5 @@ export function materialTools({S,api,render,toast,modal,brand}){
  case 'mat-resolve':await api('materialResolve',{id});el.closest('article').remove();break;
  }return true;}
  function reset(){clearTimeout(saveTimer);edit=null;current=null;rows=[];favorites=[];mode='catalog';filters={};dirty=false;document.body.classList.remove('mat-reading');}
- return {load,view,guest,click,mount,leave,open,reset};
+ return {load,view,guest,click,mount,leave,open,reset,routeId:()=>current?.id||null};
 }
