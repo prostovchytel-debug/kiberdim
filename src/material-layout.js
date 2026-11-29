@@ -1,0 +1,7 @@
+// Blocks stay flat in storage; parentId groups up to three ordinary blocks.
+export const childrenOf=(blocks,id)=>blocks.filter(b=>b.parentId===id);
+export const rootsOf=blocks=>blocks.filter(b=>!b.parentId);
+export function moveBlock(blocks,id,dir){const b=blocks.find(x=>x.id===id);if(!b)return blocks;const siblings=blocks.filter(x=>(x.parentId||'')===(b.parentId||'')),i=siblings.indexOf(b),other=siblings[i+dir];if(!other)return blocks;const result=[...blocks],a=result.indexOf(b),c=result.indexOf(other);[result[a],result[c]]=[result[c],result[a]];return result;}
+export function duplicateBlock(blocks,id,newId=()=>crypto.randomUUID()){const source=blocks.find(b=>b.id===id);if(!source)return blocks;if(source.parentId&&childrenOf(blocks,source.parentId).length>=3)throw Error('У мультиблоці може бути максимум три блоки.');const items=[source,...childrenOf(blocks,id)],map=new Map(items.map(x=>[x.id,newId()]));if(blocks.length+items.length>60)throw Error('Максимум 60 блоків.');const copies=items.map(b=>({...structuredClone(b),id:map.get(b.id),...(b.parentId?{parentId:map.get(b.parentId)||b.parentId}:{})}));const result=[...blocks];result.splice(result.indexOf(source)+1,0,...copies);return result;}
+export function removeBlock(blocks,id){return blocks.filter(b=>b.id!==id&&b.parentId!==id)}
+export function copyBlocks(blocks){const ids=new Map(blocks.map(b=>[b.id,crypto.randomUUID()]));return blocks.map(b=>({...structuredClone(b),id:ids.get(b.id),...(b.parentId?{parentId:ids.get(b.parentId)}:{})}));}

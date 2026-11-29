@@ -1,3 +1,4 @@
+import {rootsOf,childrenOf} from './material-layout.js';
 import {richHTML} from './material-rich.js';
 import {esc as h,safeURL} from './material-model.js';
 // Shared Drive links point to a page, not the image/media bytes.
@@ -42,4 +43,6 @@ export function blockHTML(b){const title=b.title?`<h3>${h(b.title)}</h3>`:'',tex
  }
  return `<section class="mat-block mat-width-${h(b.width||'full')} mat-type-${h(b.type)}" style="--mat-ratio:${['16/9','4/3','1/1'].includes(b.ratio)?b.ratio:'16/9'}">${body}${creditCard(b)}</section>`;
 }
-export function materialHTML(m){return `<article class="mat-page" id="material-page"><header class="mat-hero">${m.cover?imageButton(m.cover,m.title,'mat-cover-open'):''}<span class="eyebrow">${h(m.subject)} · ${h(m.grades.join(', '))} клас</span><h1>${h(m.title)}</h1><p>${h(m.description)}</p></header><p class="small">Автор сторінки: <b>${h(m.author_name)}</b> · ${h([m.section,m.topic].filter(Boolean).join(' / '))}${m.updated_at?' · Оновлено '+new Date(m.updated_at).toLocaleDateString('uk-UA'):''}</p>${m.blocks.filter(b=>b.type==='heading').length?`<details class="mat-toc"><summary>Зміст сторінки</summary>${m.blocks.filter(b=>b.type==='heading').map(b=>`<a href="#mat-${h(b.id)}">${h(b.title||b.text)}</a>`).join('')}</details>`:''}${m.blocks.map(blockHTML).join('')}</article>`;}
+export function materialHTML(m){return `<article class="mat-page" id="material-page"><header class="mat-hero">${m.cover?imageButton(m.cover,m.title,'mat-cover-open'):''}<span class="eyebrow">${h(m.subject)} · ${h(m.grades.join(', '))} клас</span><h1>${h(m.title)}</h1><p>${h(m.description)}</p></header><p class="small">Автор сторінки: <b>${h(m.author_name)}</b> · ${h([m.section,m.topic].filter(Boolean).join(' / '))}${m.updated_at?' · Оновлено '+new Date(m.updated_at).toLocaleDateString('uk-UA'):''}</p>${m.blocks.filter(b=>b.type==='heading').length?`<details class="mat-toc"><summary>Зміст сторінки</summary>${m.blocks.filter(b=>b.type==='heading').map(b=>`<a href="#mat-${h(b.id)}">${h(b.title||b.text)}</a>`).join('')}</details>`:''}${rootsOf(m.blocks).map(b=>b.type==='columns'?columnsHTML(b,m.blocks):blockHTML(b)).join('')}</article>`;}
+
+export function columnsHTML(b,blocks){const children=childrenOf(blocks,b.id);return `<section class="mat-multiblock">${b.title?`<h2>${h(b.title)}</h2>`:''}<div class="mat-columns" style="--mat-columns:${Math.max(1,Math.min(3,children.length))}">${children.map(child=>`<div class="mat-column">${blockHTML(child)}</div>`).join('')}</div></section>`;}

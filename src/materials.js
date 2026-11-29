@@ -1,3 +1,4 @@
+import {childrenOf,moveBlock,duplicateBlock,removeBlock,copyBlocks} from './material-layout.js';
 import {mountRichEditors} from './material-rich-editor.js';
 import {BLOCKS,blankMaterial,blankBlock,editable,esc as h} from './material-model.js';
 import {materialEditor} from './material-editor.js';
@@ -46,15 +47,18 @@ export function materialTools({S,api,render,toast,modal,brand}){
  case 'mat-edit':await leave();current=(await api('materialGet',{id})).material;edit=structuredClone(current);dirty=false;draw();break;
  case 'mat-save':await save(true);break;
  case 'mat-preview':modal(materialHTML({...edit,author_name:S.user.name}));break;
- case 'mat-add':if(edit.blocks.length>=60)throw Error('Максимум 60 блоків.');{const x=blankBlock(el.dataset.type);x.credit.author=S.user.name;edit.blocks.push(x);}changed();draw();break;
- case 'mat-move':{const i=edit.blocks.indexOf(b),j=i+Number(el.dataset.dir);if(j>=0&&j<edit.blocks.length)edit.blocks.splice(j,0,edit.blocks.splice(i,1)[0]);changed();draw();break;}
- case 'mat-duplicate':if(edit.blocks.length>=60)throw Error('Максимум 60 блоків.');edit.blocks.splice(edit.blocks.indexOf(b)+1,0,{...structuredClone(b),id:crypto.randomUUID()});changed();draw();break;
- case 'mat-remove':if(confirm('Видалити цей блок?')){edit.blocks=edit.blocks.filter(x=>x!==b);changed();draw();}break;
+ case 'mat-add':if(edit.blocks.length>=60)throw Error('Максимум 60 блоків.');{const x=blankBlock(el.dataset.type);if(x.type==='columns')x.mobile='stack';x.credit.author=S.user.name;edit.blocks.push(x);}changed();draw();break;
+ case 'mat-move':edit.blocks=moveBlock(edit.blocks,b.id,Number(el.dataset.dir));changed();draw();break;
+ case 'mat-duplicate':edit.blocks=duplicateBlock(edit.blocks,b.id);changed();draw();break;
+ case 'mat-remove':if(confirm(b.type==='columns'?'Видалити мультиблок разом з усім його вмістом?':'Видалити цей блок?')){edit.blocks=removeBlock(edit.blocks,b.id);changed();draw();}break;
+ case 'mat-column-add':{if(edit.blocks.length>=60)throw Error('Максимум 60 блоків.');if(childrenOf(edit.blocks,b.id).length>=3)throw Error('Максимум три колонки.');const type=el.closest('[data-block-id]').querySelector('[data-column-type]').value;const child=blankBlock(type);child.parentId=b.id;child.credit.author=S.user.name;edit.blocks.push(child);changed();draw();break;}
+ case 'mat-column-attach':{if(childrenOf(edit.blocks,b.id).length>=3)throw Error('Максимум три колонки.');const childId=el.closest('[data-block-id]').querySelector('[data-column-existing]').value,child=edit.blocks.find(x=>x.id===childId);if(!child||child.parentId||child.type==='columns')throw Error('Оберіть окремий блок зі сторінки.');child.parentId=b.id;changed();draw();break;}
+ case 'mat-column-detach':delete b.parentId;changed();draw();break;
  case 'mat-metadata':{el.disabled=true;try{const data=await api('materialMetadata',{url:b.credit.source||b.url});Object.assign(b.credit,{source:data.source,site:data.site,author:data.author||b.credit.author,confirmed:false});if(!b.title)b.title=data.title;changed();draw();toast(data.note);}finally{el.disabled=false;}break;}
  case 'mat-favorite':await api('materialFavorite',{id:current.id,selected:!favorites.includes(current.id)});favorites=favorites.includes(current.id)?favorites.filter(x=>x!==current.id):[...favorites,current.id];draw();break;
  case 'mat-trash':if(confirm('Перемістити матеріал до кошика?')){await api('materialTrash',{id});await leave();await load();draw();}break;
  case 'mat-restore':await api('materialTrash',{id,restore:true});await load();draw();break;
- case 'mat-copy':{const source=current;edit=structuredClone(source);edit.id=crypto.randomUUID();edit.revision=0;edit.visibility='draft';edit.title+=' (копія)';edit.author_name=S.user.name;delete edit.owner;for(const b of edit.blocks){b.id=crypto.randomUUID();if(b.credit.kind==='own'&&source.owner!==S.user.id)b.credit={...b.credit,kind:'borrowed',source:pageLink(source.id),confirmed:false};}current=null;changed();draw();break;}
+ case 'mat-copy':{const source=current;edit=structuredClone(source);edit.id=crypto.randomUUID();edit.revision=0;edit.visibility='draft';edit.title+=' (копія)';edit.author_name=S.user.name;delete edit.owner;edit.blocks=copyBlocks(edit.blocks);for(const b of edit.blocks){if(b.credit.kind==='own'&&source.owner!==S.user.id)b.credit={...b.credit,kind:'borrowed',source:pageLink(source.id),confirmed:false};}current=null;changed();draw();break;}
  case 'mat-reading':document.body.classList.toggle('mat-reading');break;
  case 'mat-fullscreen':{const page=document.getElementById('material-page');if(document.fullscreenElement)await document.exitFullscreen();else if(page.requestFullscreen)await page.requestFullscreen();else toast('Повноекранний режим не підтримується цим браузером.');break;}
  case 'mat-print':window.print();break;
