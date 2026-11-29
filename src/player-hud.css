@@ -63,3 +63,5 @@
 }
 @media(max-width:360px){.kd-hud{gap:3px;padding-inline:5px;grid-template-columns:minmax(57px,1fr) minmax(61px,1fr) minmax(88px,1fr)}.kd-hud-no-timer{grid-template-columns:auto 1fr}.kd-hud-honey{width:61px;height:63px}.kd-clock{width:53px;height:53px}.kd-clock strong{font-size:.95rem}.kd-hud-time{grid-template-columns:auto 29px;gap:0 2px}.kd-hud-sound{width:29px;height:40px;padding:4px}.kd-hud-current strong{font-size:.9rem}}
 @media(prefers-reduced-motion:reduce){.kd-hud *,.kd-hud *:after{animation:none!important;transition:none!important}.kd-honey-fill{transform:translateY(var(--kd-to))}}
+
+@media(max-width:1359px),(max-height:479px){.player .kd-player-question-index{display:none}}
