@@ -13,10 +13,10 @@ test('timer zones use original question duration, including exact thresholds',()
  for(const seconds of [30,60,80,90,120]){
   const total=seconds*1000;
   assert.equal(timerModel(total,seconds).zone,'green');
-  assert.equal(timerModel(total*.7,seconds).zone,'green');
-  assert.equal(timerModel(total*.7-1,seconds).zone,'amber');
-  assert.equal(timerModel(total*.34,seconds).zone,'amber');
-  assert.equal(timerModel(total*.34-1,seconds).zone,'red');
+  assert.equal(timerModel(total*70/100,seconds).zone,'green');
+  assert.equal(timerModel(total*70/100-1,seconds).zone,'amber');
+  assert.equal(timerModel(total*34/100,seconds).zone,'amber');
+  assert.equal(timerModel(total*34/100-1,seconds).zone,'red');
   assert.equal(timerModel(0,seconds).zone,'red');
  }
  assert.equal(timerModel(74000,90).label,'01:14');
