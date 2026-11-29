@@ -1,3 +1,4 @@
+import {richHTML} from './material-rich.js';
 import {esc as h,safeURL} from './material-model.js';
 // Shared Drive links point to a page, not the image/media bytes.
 export function driveFile(raw){let u;try{u=new URL(safeURL(raw,true))}catch{return null}const host=u.hostname.replace(/^www\./,'');let id;if(host==='drive.google.com')id=u.pathname.match(/^\/file\/(?:u\/\d+\/)?d\/([\w-]+)(?:\/|$)/)?.[1]||(['/', '/open','/uc','/thumbnail'].includes(u.pathname)?u.searchParams.get('id'):null);if(host==='docs.google.com'&&u.searchParams.get('rtpof')==='true')id=u.pathname.match(/^\/(?:presentation|document|spreadsheets)\/d\/([\w-]+)(?:\/|$)/)?.[1];if(!id||!/^[-\w]+$/.test(id))return null;return {id,key:u.searchParams.get('resourcekey')||''};}
@@ -25,7 +26,7 @@ export function creditCard(b){const c=b.credit||{};return `<details class="mat-c
 export function external(url,label){try{return `<a href="${h(safeURL(url,true))}" target="_blank" rel="noopener noreferrer">${h(label)}</a>`}catch{return '<span>Посилання не вказано</span>'}}
 export function imageButton(url,alt='',extra=''){return `<button type="button" class="mat-image-open ${extra}" data-act="mat-image" data-src="${h(imageSource(url))}" aria-label="Збільшити зображення${alt?': '+h(alt):''}"><img loading="lazy" src="${h(imageSource(url))}" alt="${h(alt)}"><span class="mat-image-hint">Збільшити</span></button>`;}
 export function activityCard(b){let url;try{url=safeURL(b.url,true)}catch{return '<p>Додайте посилання для запуску.</p>'}const isTest=b.type==='test';return `<a class="mat-activity mat-activity-${b.type}" href="${h(url)}" target="_blank" rel="noopener noreferrer"><img src="./assets/bee-online-${isTest?'test':'simulator'}.png" alt="" loading="lazy"><div><span class="mat-activity-kicker">${isTest?'ПЕРЕВІР СЕБЕ':'СПРОБУЙ НА ПРАКТИЦІ'}</span><h3>${h(b.title||(isTest?'Онлайн-тест':'Онлайн-симулятор'))}</h3>${b.text?`<p>${h(b.text)}</p>`:''}<span class="mat-activity-launch">${isTest?'Розпочати тест':'Відкрити симулятор'} <span aria-hidden="true">▶</span></span></div></a>`;}
-export function blockHTML(b){const title=b.title?`<h3>${h(b.title)}</h3>`:'',text=`<div class="mat-text">${h(b.text)}</div>`;let body='';
+export function blockHTML(b){const title=b.title?`<h3>${h(b.title)}</h3>`:'',text=richHTML(b.text);let body='';
  switch(b.type){
  case 'divider':return '<hr>';
  case 'heading':body=`<h2 id="mat-${h(b.id)}">${h(b.title||b.text)}</h2>`;break;

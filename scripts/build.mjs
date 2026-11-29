@@ -19,3 +19,9 @@ for(const file of (await readdir('dist')).filter(f=>f.endsWith('.html'))){
  await writeFile(path,source.replace(/((?:src|href)=["'])(\.\/src\/[^"']+\.(?:js|css))(["'])/g,`$1$2?v=${version}$3`));
 }
 console.log('Asset version:',version);
+
+await cp('node_modules/quill/dist/quill.js','dist/vendor/quill.js');
+await cp('node_modules/quill/dist/quill.snow.css','dist/vendor/quill.snow.css');
+await cp('node_modules/quill/LICENSE','dist/vendor/LICENSE.quill');
+await cp('node_modules/katex/dist','dist/vendor/katex',{recursive:true});
+await cp('node_modules/katex/LICENSE','dist/vendor/LICENSE.katex');
