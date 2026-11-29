@@ -48,8 +48,8 @@ function cue(end=false){
  stopHudSound();
  try{const osc=context.createOscillator(),gain=context.createGain(),now=context.currentTime;
  osc.type='sine';osc.frequency.value=end?520:950;
- gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(end?.075:.035,now+.006);gain.gain.exponentialRampToValueAtTime(.0001,now+(end?.16:.045));
- osc.connect(gain);gain.connect(context.destination);osc.start(now);osc.stop(now+(end?.17:.05));playing=osc;
+ gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(end ? .075 : .035,now+.006);gain.gain.exponentialRampToValueAtTime(.0001,now+(end ? .16 : .045));
+ osc.connect(gain);gain.connect(context.destination);osc.start(now);osc.stop(now+(end ? .17 : .05));playing=osc;
  osc.onended=()=>{osc.disconnect();gain.disconnect();if(playing===osc)playing=null;};
  }catch{}
 }
@@ -59,6 +59,7 @@ function paintSound(button){
 export function mountHud(p,review=false){
  const root=document.querySelector('.kd-hud');if(!root){stopHudSound();return;}
  const progress=progressModel(p,review);
+ if(lastProgress.id!==p.id){sound=false;stopHudSound();}
  lastProgress={id:p.id,ratio:progress.ratio};
  const key=p.id+':'+p.index;
  if(key!==activeKey){activeKey=key;lastCue='';stopHudSound();}
