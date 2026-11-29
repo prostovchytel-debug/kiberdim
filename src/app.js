@@ -22,7 +22,7 @@ const S={token:sessionStorage.getItem('kd-auth')||'',user:null,view:'entry',cata
 let pollBusy=false,timer=null,noticeTimer;
 async function api(action,data={}){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',apikey:PUBLIC_KEY,...(S.token?{'x-kd-token':S.token}:{})},body:JSON.stringify({action,...data})});const b=await r.json();if(!r.ok){const e=Error(b.error||'Не вдалося виконати запит.');e.issues=b.issues;throw e;}return b;}
 function toast(s){$('#notice').textContent=s;$('#notice').classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('#notice').classList.remove('show'),5500);}
-function modal(content){$('#modal').innerHTML=`<button class="modal-close" data-act="closeModal" aria-label="Закрити">×</button>${content}`;$('#modal').showModal();}
+function modal(content){$('#modal').innerHTML=`<button class="modal-close" data-act="closeModal" aria-label="Закрити вікно" title="Закрити (Esc)">×</button><div class="modal-content">${content}</div>`;$('#modal').showModal();}
 const button=(text,act,cls='primary',attrs='')=>`<button class="${cls}" data-act="${act}" ${attrs}>${text}</button>`;
 const field=(label,body)=>`<label class="field"><span>${label}</span>${body}</label>`;
 const input=(name,value='',extra='')=>`<input name="${name}" value="${h(value)}" ${extra}>`;
