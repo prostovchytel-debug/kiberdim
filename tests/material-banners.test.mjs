@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {existsSync} from 'node:fs';
+import {materialBanner,blockHTML} from '../src/material-players.js';import {blankBlock} from '../src/material-model.js';
+test('learning media get the corresponding supplied banner',()=>{for(const [type,file] of [['text','notes'],['presentation','presentation'],['video','video'],['pdf','file'],['code','code']]){const html=materialBanner(type);assert.match(html,new RegExp(`bee-banner-${file}\\.png`));assert.ok(existsSync(`public/assets/bee-banner-${file}.png`));const block={...blankBlock(type),text:'Зміст',url:'https://example.org/file.pdf'};assert.ok(blockHTML(block).includes(html))}});
+test('images and activity cards do not receive redundant banners',()=>{for(const type of ['image','banner','test','simulator','columns'])assert.equal(materialBanner(type),'')});

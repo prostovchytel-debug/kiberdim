@@ -110,3 +110,6 @@ button[data-act="dr-print"],button[data-act="exportLive"]{background:#e1f4e9;col
 #modal .modal-content>h2:first-child{padding-right:0}
 #modal:has(.mat-lightbox) .modal-content{background:#f6f9ff}
 @media(max-width:600px){#modal .modal-content{padding:24px 16px;border-radius:18px}#modal>.modal-close{right:2px}}
+
+/* Supplied bee identities: full wordmark in headers, compact mark in navigation. */
+a.brand img.brand-full{width:104px;height:104px;object-fit:contain}.app-shell .brand{justify-content:center;margin:0 0 24px}.app-shell .brand img.brand-full{width:124px;height:124px}.nav-bee{width:28px;height:28px;object-fit:contain;flex-shrink:0}.entry>header{padding-top:16px;padding-bottom:16px}@media(max-width:850px){.app-shell .brand{justify-content:flex-start;margin-bottom:12px}.app-shell .brand img.brand-full{width:82px;height:82px}}@media(max-width:600px){a.brand img.brand-full{width:76px;height:76px}.entry>header{padding:12px 18px}}
