@@ -1,7 +1,9 @@
+import {mountCompactTask,compactScreen} from './compact-task.js';
 import {groupItem} from './editor-model.js';
 import {richText} from './test-content.js';
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function mountMatching(root,q,value={},onChange=()=>{},disabled=false){
+export function mountMatching(root,q,value={},onChange=()=>{},disabled=false,state={}){
+ if(compactScreen())return mountCompactTask(root,q,value,onChange,disabled,state);
  let selected=null,answer={...value},drag=null,ro;
  const picture=o=>o.image?`<img src="${h(o.image)}" alt="Зображення варіанта" referrerpolicy="no-referrer">`:'';
  const card=o=>picture(o)+richText(o.text,o.format);
