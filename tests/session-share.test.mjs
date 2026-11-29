@@ -18,3 +18,12 @@ test('tablet displays the actual mark or level and keeps student identity',()=>{
  assert.match(html,/bee-grade-tablet.png/);assert.ok(html.includes('<strong>'+value+'</strong>'));assert.match(html,/9-А/);assert.ok(!html.includes('class="grade-badge"'));
  }
 });
+
+test('tablet colors follow mark boundaries and level scale without coloring absent grades',()=>{
+ for(const [mark,level] of [[1,0],[3,0],[4,1],[6,1],[7,2],[9,2],[10,3],[12,3],[null,-1]]){
+ assert.ok(renderDiagnosticReport({mark,level:'В'}).includes('bee-grade-level-'+level+'"'));
+ }
+ for(const [level,index] of [['П',0],['С',1],['Д',2],['В',3]]){
+ assert.ok(renderDiagnosticReport({level},'','level').includes('bee-grade-level-'+index+'"'));
+ }
+});
