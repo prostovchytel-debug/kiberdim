@@ -183,3 +183,36 @@ a.brand img.brand-full{width:104px;height:104px;object-fit:contain}.app-shell .b
   .sim-banner.live-banner {padding:14px;gap:10px}
   .live-banner-mascot {--live-mascot-size:150px}
 }
+
+/* Journal and reports: compact static mascot, independently scoped. */
+.sim-banner.journal-banner {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,232px);
+  align-items:center;
+  gap:24px;
+  min-height:216px;
+  padding:16px 32px;
+}
+.journal-banner-mascot {
+  --journal-mascot-size:212px;
+  display:block;
+  width:100%;
+  max-width:var(--journal-mascot-size);
+  height:auto;
+  aspect-ratio:1 / 1;
+  object-fit:contain;
+  justify-self:center;
+  align-self:center;
+}
+@media(max-width:1100px) {
+  .sim-banner.journal-banner {grid-template-columns:minmax(0,1fr) minmax(0,185px);min-height:176px;padding:18px 24px}
+  .journal-banner-mascot {--journal-mascot-size:170px}
+}
+@media(max-width:700px) {
+  .sim-banner.journal-banner {grid-template-columns:minmax(0,1fr);gap:14px;min-height:0;padding:18px;text-align:center}
+  .journal-banner-mascot {--journal-mascot-size:150px}
+}
+@media(max-width:380px) {
+  .sim-banner.journal-banner {padding:14px;gap:10px}
+  .journal-banner-mascot {--journal-mascot-size:126px}
+}
