@@ -77,7 +77,7 @@ async function handle(b:any,u:any,ip:string,rawAuth:string){
  }
  if(action==='simulators'){
  const isAdmin=u?.role==='admin';if(b.deleted&&!isAdmin)admin(u);
- const select='id,title,classes,subjects,topic,description,filename,published,created_at,updated_at,deleted_at';
+ const select='id,title,classes,subjects,topic,description,filename,published,created_at,updated_at,deleted_at,icon,icon_color,thumbnail';
  return {simulators:await allRows(`kd_simulators?select=${select}&deleted_at=${b.deleted?'not.is.null':'is.null'}${isAdmin?'':'&published=eq.true'}&order=updated_at.desc,id`)};
  }
  if(action==='simulatorGet'){
