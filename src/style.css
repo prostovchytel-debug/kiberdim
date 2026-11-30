@@ -133,7 +133,8 @@ a.brand img.brand-full{width:104px;height:104px;object-fit:contain}.app-shell .b
 .tests-banner-mascot {
   display: block;
   width: 100%;
-  max-width: 212px;
+  --tests-mascot-size: 212px;
+  max-width: var(--tests-mascot-size);
   height: auto;
   aspect-ratio: 1 / 1;
   object-fit: contain;
@@ -142,13 +143,13 @@ a.brand img.brand-full{width:104px;height:104px;object-fit:contain}.app-shell .b
 }
 @media (max-width: 1100px) {
   .sim-banner.tests-banner { grid-template-columns: minmax(0, 1fr) minmax(0, 185px); min-height: 176px; padding: 18px 24px; }
-  .tests-banner-mascot { max-width: 170px; }
+  .tests-banner-mascot { --tests-mascot-size: 170px; }
 }
 @media (max-width: 700px) {
   .sim-banner.tests-banner { grid-template-columns: minmax(0, 1fr); gap: 14px; min-height: 0; padding: 18px; text-align: center; }
-  .tests-banner-mascot { max-width: 150px; }
+  .tests-banner-mascot { --tests-mascot-size: 150px; }
 }
 @media (max-width: 380px) {
   .sim-banner.tests-banner { padding: 14px; gap: 10px; }
-  .tests-banner-mascot { max-width: 126px; }
+  .tests-banner-mascot { --tests-mascot-size: 126px; }
 }
