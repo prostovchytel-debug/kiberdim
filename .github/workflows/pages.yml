@@ -21,6 +21,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          KD_DRIVE_API_KEY: ${{ secrets.KD_DRIVE_API_KEY }}
       - uses: actions/configure-pages@v5
         with:
           enablement: true

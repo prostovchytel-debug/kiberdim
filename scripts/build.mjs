@@ -8,6 +8,12 @@ await rm('dist',{recursive:true,force:true});await mkdir('dist',{recursive:true}
 // an updated entry page cannot mix old and new modules after a deployment.
 const files=(await readdir('src')).filter(f=>/\.(js|css)$/.test(f)).sort(),hash=createHash('sha256');
 for(const file of files)hash.update(file).update(await readFile('src/'+file));
+// This key is intentionally browser-visible after deployment, never logged or committed.
+const driveKey=(process.env.KD_DRIVE_API_KEY||'').trim();
+if(driveKey&&!/^[-\w]{20,200}$/.test(driveKey))throw Error('Invalid KD_DRIVE_API_KEY format');
+const driveConfig='export const DRIVE_API_KEY='+JSON.stringify(driveKey)+';\n';
+hash.update(driveConfig);
+await writeFile('dist/src/drive-player-config.js',driveConfig);
 const version=hash.digest('hex').slice(0,12);
 for(const file of files.filter(f=>f.endsWith('.js'))){
  const path='dist/src/'+file,source=await readFile(path,'utf8');

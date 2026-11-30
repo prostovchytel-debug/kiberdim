@@ -68,3 +68,6 @@
 .kd-drive-custom:fullscreen{display:flex;flex-direction:column;justify-content:center;background:#000;border-radius:0;overflow:auto}
 .kd-drive-custom:fullscreen .kd-player-screen video{max-height:calc(100dvh - 160px);object-fit:contain}
 @media(max-width:600px){.kd-player-controls{padding:8px}.kd-player-buttons{gap:5px}.kd-player-buttons button{min-height:44px;padding:6px 8px}.kd-player-volume{display:none!important}.kd-player-brand{font-size:.85rem}}
+
+/* Drive playback launcher: no original iframe loads before choosing a player. */
+.kd-drive-start{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.kd-drive-start button{min-height:44px;white-space:normal}.kd-drive-start:has(button:not([hidden])){padding:4px 0}.kd-drive-start button[hidden]{display:none!important}.kd-drive-pilot:has(.kd-drive-custom:not([hidden])) .kd-drive-start{display:none}

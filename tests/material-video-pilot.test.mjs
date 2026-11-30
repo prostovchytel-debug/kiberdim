@@ -3,20 +3,20 @@ import assert from 'node:assert/strict';
 import {driveCandidate,drivePilotMarkup,mediaTime} from '../src/material-video-pilot.js';
 import {blockHTML} from '../src/material-players.js';
 import {esc} from '../src/material-model.js';
-test('Drive pilot is explicit and uses only a fixed Google download host',()=>{
- assert.equal(driveCandidate({id:'abc_123-xyz',key:'key&x'}),'https://drive.google.com/uc?export=download&id=abc_123-xyz&resourcekey=key%26x');
- assert.equal(driveCandidate({id:'https://evil.org'}),'');
- assert.match(drivePilotMarkup({id:'abc'},esc),/data-act="mat-drive-try"/);
- assert.match(drivePilotMarkup({id:'abc'},esc),/export=download&amp;id=abc/);
+const key='test_key_not_a_real_credential_123';
+test('Drive media uses the documented API and a configured browser key',()=>{
+ assert.equal(driveCandidate({id:'abc_123-xyz'},key),'https://www.googleapis.com/drive/v3/files/abc_123-xyz?supportsAllDrives=true&alt=media&key='+key);
+ assert.equal(driveCandidate({id:'https://evil.org'},key),'');
+ assert.equal(driveCandidate({id:'abc'},''),'');
+ assert.equal(driveCandidate({id:'abc',key:'resource-key'},key),'');
+ const markup=drivePilotMarkup({id:'abc'},esc,key);
+ assert.match(markup,/data-act="mat-drive-try"/);assert.match(markup,/data-act="mat-drive-original"/);assert.doesNotMatch(markup,/test_key_not_a_real/);
 });
-test('Drive preview remains default; beta does not affect other materials',()=>{
+test('Drive preview remains default without deployment configuration; other sources unaffected',()=>{
  const html=(type,url)=>blockHTML({type,url,credit:{},text:''});
  const drive='https://drive.google.com/file/d/abc/view';
  assert.match(html('video',drive),/src="https:\/\/drive.google.com\/file\/d\/abc\/preview"/);
- assert.match(html('video',drive),/data-act="mat-drive-try"/);
- assert.doesNotMatch(html('pdf',drive),/data-act="mat-drive-try"/);
- assert.doesNotMatch(html('video','https://example.org/a.mp4'),/data-act="mat-drive-try"/);
- assert.doesNotMatch(html('video','https://youtu.be/dQw4w9WgXcQ'),/data-act="mat-drive-try"/);
+ for(const [type,url] of [['video',drive],['pdf',drive],['video','https://example.org/a.mp4'],['video','https://youtu.be/dQw4w9WgXcQ']])assert.doesNotMatch(html(type,url),/data-act="mat-drive-try"/);
 });
 test('time formatting handles long videos and unknown metadata',()=>{
  assert.equal(mediaTime(NaN),'00:00');assert.equal(mediaTime(62.7),'01:02');assert.equal(mediaTime(3662),'1:01:02');

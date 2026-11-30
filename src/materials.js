@@ -1,4 +1,4 @@
-import {startDrivePilot} from './material-video-pilot.js';
+import {startDrivePilot,showDriveOriginal} from './material-video-pilot.js';
 import {childrenOf,moveBlock,duplicateBlock,removeBlock,copyBlocks} from './material-layout.js';
 import {mountRichEditors} from './material-rich-editor.js';
 import {BLOCKS,blankMaterial,blankBlock,editable,esc as h} from './material-model.js';
@@ -61,6 +61,7 @@ export function materialTools({S,api,render,toast,modal,brand}){
  case 'mat-restore':await api('materialTrash',{id,restore:true});await load();draw();break;
  case 'mat-copy':{const source=current;edit=structuredClone(source);edit.id=crypto.randomUUID();edit.revision=0;edit.visibility='draft';edit.title+=' (копія)';edit.author_name=S.user.name;delete edit.owner;edit.blocks=copyBlocks(edit.blocks);for(const b of edit.blocks){if(b.credit.kind==='own'&&source.owner!==S.user.id)b.credit={...b.credit,kind:'borrowed',source:pageLink(source.id),confirmed:false};}current=null;changed();draw();break;}
  case 'mat-drive-try':startDrivePilot(el);break;
+ case 'mat-drive-original':showDriveOriginal(el);break;
  case 'mat-reading':document.body.classList.toggle('mat-reading');break;
  case 'mat-fullscreen':{const page=document.getElementById('material-page');if(document.fullscreenElement)await document.exitFullscreen();else if(page.requestFullscreen)await page.requestFullscreen();else toast('Повноекранний режим не підтримується цим браузером.');break;}
  case 'mat-print':window.print();break;
