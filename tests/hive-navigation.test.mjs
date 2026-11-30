@@ -22,11 +22,17 @@ test('builder selects tests and navigation labels are escaped',()=>{
  assert.match(html,/&lt;Тести &amp; &quot;назва&quot;&gt;/);
 });
 test('bee trigger and drawer expose accessible controls',()=>{
- assert.match(hiveToggle(),/bee-brand-compact\.png/);
+ assert.match(hiveToggle(),/bee-brand-full\.png/);
+ assert.match(hiveToggle('hive-mobile-toggle'),/bee-brand-full\.png/);
+ assert.doesNotMatch(hiveToggle(),/bee-brand-compact\.png/);
  assert.match(hiveToggle(),/aria-controls="hive-navigation"/);
- const html=hiveAside([['home','Home']],'home',icon,'<a>Brand</a>',true);
+ const html=hiveAside([['home','Home']],'home',icon,true);
  assert.match(html,/id="hive-navigation"/);
  assert.match(html,/data-hive-close/);
  assert.match(html,/hive-backdrop/);
  assert.match(html,/ТВІЙ МАРШРУТ/);
+ assert.equal((html.match(/bee-brand-full\.png/g)||[]).length,1);
+ assert.doesNotMatch(html,/class="brand"|bee-brand-compact\.png/);
+ assert.equal((html.match(/data-hive-toggle/g)||[]).length,1);
+ assert.match(hiveAside([['home','Home']],'home',icon,false),/РОБОЧИЙ ПРОСТІР/);
 });
