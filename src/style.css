@@ -153,3 +153,33 @@ a.brand img.brand-full{width:104px;height:104px;object-fit:contain}.app-shell .b
   .sim-banner.tests-banner { padding: 14px; gap: 10px; }
   .tests-banner-mascot { --tests-mascot-size: 126px; }
 }
+
+/* Live session library mascot: preserve the original image proportions. */
+.sim-banner.live-banner {
+  grid-template-columns: minmax(0,1fr) minmax(0,270px);
+  gap: 24px;
+  min-height: 210px;
+  padding: 16px 32px;
+}
+.live-banner-mascot {
+  --live-mascot-size: 250px;
+  display: block;
+  width: 100%;
+  max-width: var(--live-mascot-size);
+  height: auto;
+  object-fit: contain;
+  justify-self: center;
+  align-self: center;
+}
+@media(max-width:1100px) {
+  .sim-banner.live-banner {grid-template-columns:minmax(0,1fr) minmax(0,212px);min-height:176px;padding:18px 24px}
+  .live-banner-mascot {--live-mascot-size:200px}
+}
+@media(max-width:700px) {
+  .sim-banner.live-banner {grid-template-columns:minmax(0,1fr);gap:14px;min-height:0;padding:18px;text-align:center}
+  .live-banner-mascot {--live-mascot-size:180px}
+}
+@media(max-width:380px) {
+  .sim-banner.live-banner {padding:14px;gap:10px}
+  .live-banner-mascot {--live-mascot-size:150px}
+}
