@@ -14,6 +14,7 @@ if(driveKey&&!/^[-\w]{20,200}$/.test(driveKey))throw Error('Invalid KD_DRIVE_API
 const driveConfig='export const DRIVE_API_KEY='+JSON.stringify(driveKey)+';\n';
 hash.update(driveConfig);
 await writeFile('dist/src/drive-player-config.js',driveConfig);
+console.log('Drive API playback:',driveKey?'configured (website-restricted browser key)':'not configured; original viewer remains available');
 const version=hash.digest('hex').slice(0,12);
 for(const file of files.filter(f=>f.endsWith('.js'))){
  const path='dist/src/'+file,source=await readFile(path,'utf8');
