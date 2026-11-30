@@ -357,3 +357,8 @@ a.brand img.brand-full{width:104px;height:104px;object-fit:contain}.app-shell .b
 .sim-appearance #sim-thumb-status{margin:0;overflow-wrap:anywhere}
 @media(max-width:640px){.sim-card .sim-honey{width:56px;height:62px}.sim-card .sim-honey svg{width:28px;height:28px}.sim-appearance{padding:12px;gap:10px}.sim-icon-grid{grid-template-columns:repeat(auto-fit,minmax(84px,1fr));max-height:285px}.sim-look-head{gap:10px}}
 @media(prefers-reduced-motion:reduce){.sim-honey{transition:none!important}.sim-card:hover .sim-honey{transform:none}}
+
+/* Faceted simulator library */
+.sim-filter-tools{align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sim-filter-tools .sim-facet-hint{margin:0;flex:1 1 260px;color:#5d718c}
+.sim-filter-tools button{flex:none}
