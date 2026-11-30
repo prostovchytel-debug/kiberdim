@@ -122,3 +122,33 @@ a.brand img.brand-full{width:104px;height:104px;object-fit:contain}.app-shell .b
 .launch-help summary{cursor:pointer;font-weight:700}.launch-help p{margin:12px 0}.launch-help p:target{outline:2px solid #bc650b;outline-offset:3px}
 .launch-rule-conflict{border-left:3px solid #c86919;padding-left:8px}.launch-rule input[aria-invalid=true]{border:2px solid #c86919}.launch-rule small{font-size:13px;line-height:1.5}.launch-rule a{color:#934408;text-decoration:underline}
 .quota-recommendation{display:block;margin-top:6px;padding:6px 8px;background:#e8f7ef;color:#176142;border-radius:7px;font-size:14px;line-height:1.4}.quota-recommendation.quota-change{background:#fff0cd;color:#7a4600}.launch-overview button{justify-self:start}.launch-filters+.launch-help{margin-top:12px}
+
+/* My Tests: static square mascot, separate from animated simulator art. */
+.sim-banner.tests-banner {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 232px);
+  gap: 24px;
+  min-height: 216px;
+  padding: 16px 32px;
+}
+.tests-banner-mascot {
+  display: block;
+  width: 100%;
+  max-width: 212px;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  justify-self: center;
+  align-self: center;
+}
+@media (max-width: 1100px) {
+  .sim-banner.tests-banner { grid-template-columns: minmax(0, 1fr) minmax(0, 185px); min-height: 176px; padding: 18px 24px; }
+  .tests-banner-mascot { max-width: 170px; }
+}
+@media (max-width: 700px) {
+  .sim-banner.tests-banner { grid-template-columns: minmax(0, 1fr); gap: 14px; min-height: 0; padding: 18px; text-align: center; }
+  .tests-banner-mascot { max-width: 150px; }
+}
+@media (max-width: 380px) {
+  .sim-banner.tests-banner { padding: 14px; gap: 10px; }
+  .tests-banner-mascot { max-width: 126px; }
+}
