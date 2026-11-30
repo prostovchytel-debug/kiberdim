@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {commentBadge} from '../src/report-comment.js';
+test('only nonempty comments get a badge',()=>{for(const r of [null,{}, {teacherComment:''},{teacherComment:' \n '}])assert.equal(commentBadge(r),'');assert.match(commentBadge({teacherComment:'Добре!'}),/Є коментар учителя/);});
+test('teacher sees visibility status without leaking comment content into markup',()=>{const r={teacherComment:'<script>private</script>',commentVisible:false};assert.match(commentBadge(r,{teacher:true}),/прихований від учня/);assert.ok(!commentBadge(r,{teacher:true}).includes('private'));assert.match(commentBadge({...r,commentVisible:true},{teacher:true}),/доступний учню/);});
