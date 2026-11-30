@@ -1,3 +1,4 @@
+import {sessionTiming,applyLaunchOptions,remainingTime,totalExpired,expireRemaining} from './session-timing.mjs';
 import {materialHandler} from './material-handler.js';
 import {solveSelection} from './selection.js';
 import {studentReport,diagnosticIssues} from './diagnostics-model.js';
@@ -30,11 +31,11 @@ async function attempt(raw:string){if(typeof raw!=='string'||raw.length!==64)fai
 async function state(raw:string){
  for(let retry=0;retry<3;retry++){
  const {a,s,h}=await attempt(raw);const d=a.data;
- if(!a.done&&s.status==='active'&&d.started===null){d.started=clock(s);const ok=await rpc('kd_commit_attempt',{p_id:a.id,p_token:h,p_revision:a.revision,p_session_revision:s.revision,p_data:d,p_done:false});if(!ok)continue;}
- const r={id:a.id,title:s.title,subject:s.subject,status:s.status,done:a.done,index:d.index,count:d.questions.length,timer:s.data.timer,feedback:s.data.feedback,scale:s.data.scale,name:a.name,className:a.class_name,serverNow:Date.now()};
+ if(!a.done&&s.status==='active'){const now=clock(s);if(totalExpired(s.data,d,now)){expireRemaining(d);const ok=await rpc('kd_commit_attempt',{p_id:a.id,p_token:h,p_revision:a.revision,p_session_revision:s.revision,p_data:d,p_done:true});if(!ok)continue;a.done=true;}else if(d.started===null){d.started=now;if(sessionTiming(s.data).timerMode==='total'&&d.totalStarted==null)d.totalStarted=now;const ok=await rpc('kd_commit_attempt',{p_id:a.id,p_token:h,p_revision:a.revision,p_session_revision:s.revision,p_data:d,p_done:false});if(!ok)continue;}}
+ const r={id:a.id,title:s.title,subject:s.subject,status:s.status,done:a.done,index:d.index,count:d.questions.length,...sessionTiming(s.data),feedback:s.data.feedback,scale:s.data.scale,totalExpired:d.totalExpired===true,name:a.name,className:a.class_name,serverNow:Date.now()};
  if(a.done)return {...r,result:{...studentReport(report(s.data,d.questions,d.answers)),teacherComment:a.comment_visible?a.teacher_comment||'':''}};
  if(s.status==='closed'||s.status==='cancelled')return {...r,stopped:true};
- const q=d.questions[d.index];return {...r,question:publicQuestion(q),remainingMs:s.data.timer?Math.max(0,q.seconds*1000-(clock(s)-d.started)):null};
+ const q=d.questions[d.index];return {...r,question:publicQuestion(q),remainingMs:remainingTime(s.data,d,clock(s))};
  }fail('Стан змінився. Оновіть сторінку.',409);
 }
 const handleMaterial=materialHandler({db,one,allRows,ids,teacher,admin,fail,limit,digest});
@@ -53,7 +54,7 @@ async function handle(b:any,u:any,ip:string,rawAuth:string){
  if(u?.must_change)fail('Спочатку змініть тимчасовий пароль.',403);
  if(typeof action==='string'&&action.startsWith('material'))return handleMaterial(b,u,ip);
  if(action==='lookup'){
- const pin=String(b.code||'');if(!/^\d{6}$/.test(pin))fail('Код має містити 6 цифр.');await limit('lookup:'+ip,150,300);const s=await one(`kd_sessions?code=eq.${pin}&status=in.(active,paused)&select=id,title,subject,classes,status,data`);if(!s)fail('Активний тест за цим кодом не знайдено.',404);return {title:s.title,subject:s.subject,classes:s.classes,status:s.status,timer:s.data.timer,scale:s.data.scale};
+ const pin=String(b.code||'');if(!/^\d{6}$/.test(pin))fail('Код має містити 6 цифр.');await limit('lookup:'+ip,150,300);const s=await one(`kd_sessions?code=eq.${pin}&status=in.(active,paused)&select=id,title,subject,classes,status,data`);if(!s)fail('Активний тест за цим кодом не знайдено.',404);return {title:s.title,subject:s.subject,classes:s.classes,status:s.status,...sessionTiming(s.data),scale:s.data.scale};
  }
  if(action==='join'){
  await limit('join:'+ip,200,600);const pin=String(b.code||'');if(!/^\d{6}$/.test(pin))fail('Перевірте код.');const s=await one(`kd_sessions?code=eq.${pin}&status=eq.active`);if(!s)fail('Тест ще не розпочато, призупинено або завершено.',404);
@@ -64,10 +65,11 @@ async function handle(b:any,u:any,ip:string,rawAuth:string){
  if(action==='state')return state(b.attemptToken);
  if(action==='answer'){
  const {a,s,h}=await attempt(b.attemptToken),d=a.data;const idx=Number(b.index);
- if(Number.isInteger(idx)&&idx>=0&&idx<d.index){const old=d.answers[idx];return {accepted:true,done:a.done,index:d.index,feedback:s.data.feedback?old.review:null};}
+ if(Number.isInteger(idx)&&idx>=0&&idx<d.index){const old=d.answers[idx];return {accepted:true,done:a.done,index:d.index,feedback:s.data.feedback&&!d.totalExpired?old.review:null};}
  if(a.done||s.status!=='active')fail(s.status==='paused'?'Тест на паузі.':'Сеанс завершено.',409);
  if(idx!==d.index||d.started===null)fail('Оновіть поточне запитання.',409);
- const q=d.questions[idx],expired=s.data.timer&&clock(s)>d.started+q.seconds*1000+1000;
+ const now=clock(s);if(totalExpired(s.data,d,now)){expireRemaining(d);const ok=await rpc('kd_commit_attempt',{p_id:a.id,p_token:h,p_revision:a.revision,p_session_revision:s.revision,p_data:d,p_done:true});if(!ok)fail('Стан змінився. Оновіть сторінку.',409);return {accepted:true,done:true,index:d.index,feedback:null};}
+ const q=d.questions[idx],expired=sessionTiming(s.data).timerMode==='question'&&now>d.started+q.seconds*1000+1000;
  const value=expired?null:b.value;const points=scoreQuestion(q,value);const review={points,max:q.points,correct:q.correct,explanation:q.explanation,value,expired};
  d.answers.push({id:q.id,type:q.type,section:q.section,points,max:q.points,value,expired,review});d.index++;d.started=null;
  const done=d.index===d.questions.length;const ok=await rpc('kd_commit_attempt',{p_id:a.id,p_token:h,p_revision:a.revision,p_session_revision:s.revision,p_data:d,p_done:done});if(!ok)fail('Стан змінився. Спробуйте надіслати відповідь ще раз.',409);return {accepted:true,done,index:d.index,feedback:s.data.feedback?review:null};
@@ -175,12 +177,12 @@ async function handle(b:any,u:any,ip:string,rawAuth:string){
  }
  if(action==='launch'){
  const t=await owned('kd_tests',b.id,u),classes=list(b.classes);if(!classes.length)fail('Оберіть класи.');const catalog=await db('kd_catalog?kind=eq.class&deleted_at=is.null');if(classes.some(c=>!catalog.some((x:any)=>x.name===c)))fail('Додайте клас у довідник адміністратора.');
- if(t.deleted_at)fail('Тест видалено.',404);if(t.data.isDraft)fail('Спочатку збережіть готовий тест.');const data=validateTest(t.data);if(b.plan){solveSelection(data,b.plan);data.launchPlan=b.plan;}for(let i=0;i<8;i++){const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);try{const [s]=await db('kd_sessions','POST',{owner:u.id,test_id:t.id,code,title:data.title,subject:data.subject,classes,data});return {session:{id:s.id,code:s.code,title:s.title}};}catch(e){if(e.status!==409)throw e;}}fail('Не вдалося створити код. Повторіть запуск.');
+ if(t.deleted_at)fail('Тест видалено.',404);if(t.data.isDraft)fail('Спочатку збережіть готовий тест.');const data=applyLaunchOptions(validateTest(t.data),b.options);if(b.plan){solveSelection(data,b.plan);data.launchPlan=b.plan;}for(let i=0;i<8;i++){const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);try{const [s]=await db('kd_sessions','POST',{owner:u.id,test_id:t.id,code,title:data.title,subject:data.subject,classes,data});return {session:{id:s.id,code:s.code,title:s.title}};}catch(e){if(e.status!==409)throw e;}}fail('Не вдалося створити код. Повторіть запуск.');
  }
  if(action==='sessionAction'){await owned('kd_sessions',b.id,u);if(!['pause','resume','close','cancel'].includes(b.command))fail('Невідома дія.');await rpc('kd_session_action',{p_id:b.id,p_owner:u.id,p_action:b.command});return {ok:true};}
  if(action==='sessionReport'){
- const s=await owned('kd_sessions',b.id,u);if(s.deleted_at)fail('Сеанс видалено.',404);const aa=await db(`kd_attempts?session_id=eq.${s.id}&deleted_at=is.null&order=created_at&limit=1000`);const students=aa.map((a:any)=>({id:a.id,userId:a.user_id,name:a.name,className:a.class_name,done:a.done,index:a.data.index,count:a.data.questions.length,created:a.created_at,result:a.done?{...report(s.data,a.data.questions,a.data.answers),teacherComment:a.teacher_comment||'',commentVisible:a.comment_visible===true}:null,answers:a.data.answers.map((v:any)=>({id:v.id,type:v.type,section:v.section,points:v.points,max:v.max,value:v.value,expired:v.expired})),questionIds:a.data.questions.map((q:any)=>q.id)}));
- const enrolled=await db(`kd_users?role=eq.student&blocked=eq.false&deleted_at=is.null&select=id,name,class_name`);const roster=enrolled.filter((a:any)=>s.classes.includes(a.class_name));return {session:{id:s.id,title:s.title,subject:s.subject,code:s.code,status:s.status,classes:s.classes,created:s.created_at,scale:s.data.scale},students,roster,sections:s.data.sections,questions:s.data.questions};
+ const s=await owned('kd_sessions',b.id,u);if(s.deleted_at)fail('Сеанс видалено.',404);const aa=await db(`kd_attempts?session_id=eq.${s.id}&deleted_at=is.null&order=created_at&limit=1000`);if(s.status==='active'&&sessionTiming(s.data).timerMode==='total'){const now=clock(s);for(const a of aa){if(!a.done&&totalExpired(s.data,a.data,now)){const d=expireRemaining(structuredClone(a.data));const ok=await rpc('kd_commit_attempt',{p_id:a.id,p_token:a.token_hash,p_revision:a.revision,p_session_revision:s.revision,p_data:d,p_done:true});if(ok){a.data=d;a.done=true;}}}}const students=aa.map((a:any)=>({id:a.id,userId:a.user_id,name:a.name,className:a.class_name,done:a.done,index:a.data.index,count:a.data.questions.length,created:a.created_at,result:a.done?{...report(s.data,a.data.questions,a.data.answers),teacherComment:a.teacher_comment||'',commentVisible:a.comment_visible===true}:null,answers:a.data.answers.map((v:any)=>({id:v.id,type:v.type,section:v.section,points:v.points,max:v.max,value:v.value,expired:v.expired})),questionIds:a.data.questions.map((q:any)=>q.id)}));
+ const enrolled=await db(`kd_users?role=eq.student&blocked=eq.false&deleted_at=is.null&select=id,name,class_name`);const roster=enrolled.filter((a:any)=>s.classes.includes(a.class_name));return {session:{id:s.id,title:s.title,subject:s.subject,code:s.code,status:s.status,classes:s.classes,created:s.created_at,scale:s.data.scale,...sessionTiming(s.data),feedback:s.data.feedback},students,roster,sections:s.data.sections,questions:s.data.questions};
  }
  if(action==='journal'){
  const ss=await db(`kd_sessions?owner=eq.${u.id}&deleted_at=is.null&order=created_at&limit=200`),columns=[],rows=new Map();
