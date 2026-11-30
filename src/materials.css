@@ -36,3 +36,14 @@
  .mat-action-menu[open]>div{position:static;inset:auto;width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin-top:6px;padding:6px;box-shadow:none;z-index:auto}
  .mat-action-menu>div button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
 }
+
+/* Drive's preview has its own chrome and minimum viewport requirements. */
+.mat-video-player{width:100%;min-width:0;max-width:100%;container-type:inline-size}
+.mat-video-player iframe{width:100%;max-width:100%;height:auto;box-sizing:border-box;aspect-ratio:var(--mat-ratio)}
+.mat-video-player video{display:block;width:100%;max-width:100%;height:auto;max-height:70vh;object-fit:contain;background:#000;border-radius:10px}
+.mat-video-player.mat-drive-video iframe{min-height:360px;min-height:max(360px,calc(56.25cqw + 80px))}
+.mat-video-source a{display:inline-block;font-weight:650;padding:7px 10px;border:1px solid #d5e1f5;border-radius:8px;background:#f1f6ff;overflow-wrap:anywhere}
+@media(max-width:850px){
+ .mat-video-player.mat-drive-video iframe{min-height:400px;min-height:max(400px,calc(56.25cqw + 96px))}
+ .mat-video-source a{min-height:40px;display:inline-flex;align-items:center;max-width:100%;box-sizing:border-box}
+}
