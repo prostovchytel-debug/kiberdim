@@ -1,3 +1,4 @@
+import {orderClassLists} from './class-order.js';
 import {renderJournal,mountJournal,journalExportRows} from './journal-view.js';
 import {writeExcel} from './excel.js';
 import {commentBadge} from './report-comment.js';
@@ -27,7 +28,7 @@ icons.simulators='<rect x="3" y="3" width="18" height="14" rx="3"/><path d="M8 2
 icons.materials='<path d="M4 4h6a2 2 0 0 1 2 2v14a3 3 0 0 0-3-3H4ZM20 4h-6a2 2 0 0 0-2 2v14a3 3 0 0 1 3-3h5Z"/><path d="M7 8h2m6 0h2M7 11h2m6 0h2"/>';
 const S={token:sessionStorage.getItem('kd-auth')||'',user:null,view:'entry',catalog:[],tests:[],sessions:[],users:[],results:[],edit:null,qi:0,live:null,journal:null,lookup:null,play:null,attempt:sessionStorage.getItem('kd-attempt')||'',draft:null,review:null,sending:false,filter:'',classFilter:'',loginMode:false};
 let pollBusy=false,timer=null,noticeTimer;
-async function api(action,data={}){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',apikey:PUBLIC_KEY,...(S.token?{'x-kd-token':S.token}:{})},body:JSON.stringify({action,...data})});const b=await r.json();if(!r.ok){const e=Error(b.error||'Не вдалося виконати запит.');e.issues=b.issues;throw e;}return b;}
+async function api(action,data={}){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',apikey:PUBLIC_KEY,...(S.token?{'x-kd-token':S.token}:{})},body:JSON.stringify({action,...data})});const b=await r.json();if(!r.ok){const e=Error(b.error||'Не вдалося виконати запит.');e.issues=b.issues;throw e;}return orderClassLists(action,b);}
 function toast(s){$('#notice').textContent=s;$('#notice').classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('#notice').classList.remove('show'),5500);}
 function modal(content){$('#modal').innerHTML=`<button class="modal-close" data-act="closeModal" aria-label="Закрити вікно" title="Закрити (Esc)">×</button><div class="modal-content">${content}</div>`;$('#modal').showModal();}
 const button=(text,act,cls='primary',attrs='')=>`<button class="${cls}" data-act="${act}" ${attrs}>${text}</button>`;
