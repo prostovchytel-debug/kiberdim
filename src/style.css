@@ -316,3 +316,16 @@ a.brand img.brand-full{width:104px;height:104px;object-fit:contain}.app-shell .b
   .sim-banner.settings-banner {padding:14px;gap:10px}
   .settings-banner-mascot {--settings-mascot-size:126px}
 }
+
+
+/* Simulator library: results and bulk import controls. */
+.sim-filter-tools{display:flex;justify-content:flex-end;margin:-12px 0 10px}
+.sim-result-count{color:#5d718c;font-size:.875rem;margin:8px 0 16px}
+.sim-batch #sim-batch-rows{display:grid;gap:12px;margin:16px 0}
+.sim-batch-row{border:1px solid #dce4f0;border-radius:14px;padding:14px;background:#f9fbff;min-width:0}
+.sim-batch-file{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;color:#29466d;overflow-wrap:anywhere;margin-bottom:10px}
+.sim-batch-file [role=status]{font-size:.8rem;color:#62748d}
+.sim-batch-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);gap:12px}
+.sim-batch-fields .field{margin:0;min-width:0}
+.sim-batch #sim-batch-status{font-weight:600;color:#29466d;overflow-wrap:anywhere}
+@media(max-width:700px){.sim-batch-fields{grid-template-columns:1fr;gap:8px}.sim-batch-row{padding:10px}.sim-filter-tools{margin:0 0 10px}}
