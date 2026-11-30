@@ -119,6 +119,17 @@ async function handle(b:any,u:any,ip:string,rawAuth:string){
  return {created:await rpc('kd_import_users',{p_actor:u.id,p_rows:rows})};
  }
  if(action==='catalog'){if(!u)fail('Увійдіть до кабінету.',401);return {items:await db('kd_catalog?deleted_at=is.null&order=name')};}
+ if(action==='catalogAppearance'){
+ admin(u);
+ const id=ids(b.id),item=await one(`kd_catalog?id=eq.${id}&kind=eq.subject&deleted_at=is.null`);
+ if(!item)fail('Предмет не знайдено.',404);
+ const icons=['eye','binary','signature','keyboard','cpu','shield','code','workflow','media','mouse','scan','wrench','monitor','database','lock','folder','recycle','route','shapes','math','flask','atom','leaf','globe','history','language','book','palette','music','sport','chart','puzzle'];
+ const colors=['blue','violet','teal','sky','gold','green','orange','pink','slate'];
+ if(b.icon!==null&&!icons.includes(b.icon))fail('Оберіть чинну піктограму.');
+ if(b.icon_color!==null&&!colors.includes(b.icon_color))fail('Оберіть чинний колір.');
+ await db(`kd_catalog?id=eq.${id}&kind=eq.subject&deleted_at=is.null`,'PATCH',{icon:b.icon,icon_color:b.icon_color});
+ return {ok:true};
+ }
  if(action==='catalogAdd'){admin(u);if(!['class','subject'].includes(b.kind))fail('Перевірте тип.');const name=text(b.name,100);if(!name)fail('Введіть назву.');await db('kd_catalog','POST',{kind:b.kind,name});return {ok:true};}
  if(action==='users'){admin(u);return {users:(await allRows('kd_users?deleted_at=is.null&order=name,id')).map(safe)};}
  if(action==='userCreate'){
