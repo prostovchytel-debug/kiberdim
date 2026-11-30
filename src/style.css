@@ -329,3 +329,31 @@ a.brand img.brand-full{width:104px;height:104px;object-fit:contain}.app-shell .b
 .sim-batch-fields .field{margin:0;min-width:0}
 .sim-batch #sim-batch-status{font-weight:600;color:#29466d;overflow-wrap:anywhere}
 @media(max-width:700px){.sim-batch-fields{grid-template-columns:1fr;gap:8px}.sim-batch-row{padding:10px}.sim-filter-tools{margin:0 0 10px}}
+
+
+/* Simulator library – thematic honeycomb badges and visual appearance editor. */
+.sim-honey{--sim-ink:#2867d5;--sim-tint:#e3edff;width:68px;height:74px;flex:none;display:grid;place-items:center;position:relative;isolation:isolate;color:var(--sim-ink);filter:drop-shadow(0 4px 6px #263c6814);transition:transform .2s ease,filter .2s ease}
+.sim-honey::before,.sim-honey::after{content:"";position:absolute;clip-path:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%);pointer-events:none}
+.sim-honey::before{inset:0;background:var(--sim-ink);z-index:-2}
+.sim-honey::after{inset:2px;background:linear-gradient(145deg,#fff,var(--sim-tint) 55%,var(--sim-tint));z-index:-1}
+.sim-honey svg{width:32px;height:32px;overflow:visible}
+.sim-honey-photo img{width:100%;height:100%;object-fit:contain;padding:5px;box-sizing:border-box;clip-path:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%)}
+.sim-card:hover .sim-honey{transform:translateY(-3px) scale(1.04);filter:drop-shadow(0 6px 9px #263c6822)}
+.sim-appearance{border:1px solid #dce4f0;border-radius:14px;margin:18px 0;padding:16px;min-width:0;display:grid;gap:14px;background:#f9fbff}
+.sim-appearance legend{padding:0 6px;font-weight:700;color:#29466d}
+.sim-appearance .field{margin:0;min-width:0}
+.sim-look-head{display:flex;align-items:center;gap:18px}
+.sim-look-head p{margin:5px 0 0}
+.sim-icon-picker{border:1px solid #dce4f0;border-radius:10px;background:#fff;padding:10px;min-width:0}
+.sim-icon-picker summary{cursor:pointer;font-weight:650;color:#29466d}
+.sim-icon-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;max-height:340px;overflow:auto;margin-top:12px;padding:3px}
+.sim-icon-option{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;padding:9px 4px;border:1px solid #dce4f0;border-radius:10px;cursor:pointer;color:#40536d;font-size:12px;min-width:0;min-height:94px;overflow-wrap:anywhere}
+.sim-icon-option input{position:absolute;top:7px;left:6px;width:14px;height:14px;margin:0;accent-color:#3159d3}
+.sim-icon-option:has(input:checked){border-color:#5579d6;background:#edf2ff;box-shadow:inset 0 0 0 1px #5579d6}
+.sim-icon-option:has(input:focus-visible){outline:3px solid #7393ed;outline-offset:1px}
+.sim-icon-option .sim-honey{width:43px;height:47px}
+.sim-icon-option .sim-honey svg{width:23px;height:23px}
+.sim-thumb-clear{justify-self:start}
+.sim-appearance #sim-thumb-status{margin:0;overflow-wrap:anywhere}
+@media(max-width:640px){.sim-card .sim-honey{width:56px;height:62px}.sim-card .sim-honey svg{width:28px;height:28px}.sim-appearance{padding:12px;gap:10px}.sim-icon-grid{grid-template-columns:repeat(auto-fit,minmax(84px,1fr));max-height:285px}.sim-look-head{gap:10px}}
+@media(prefers-reduced-motion:reduce){.sim-honey{transition:none!important}.sim-card:hover .sim-honey{transform:none}}
