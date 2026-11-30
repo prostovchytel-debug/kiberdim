@@ -75,13 +75,15 @@
 @media(max-width:480px){.hive-shell .topbar{padding-inline:10px;gap:6px}.hive-shell .hive-topbar-left>span{display:none}.hive-shell .profile>span:not(.avatar){max-width:48vw}.hive-shell .hive-item{min-height:55px}}
 @media(prefers-reduced-motion:reduce){.hive-shell *, .hive-shell *:before,.hive-shell *:after{animation:none!important;transition:none!important}}
 
-/* Keep the menu control above the full bee wordmark. */
-.hive-shell .hive-head{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;padding:0 3px 12px}
-.hive-shell .hive-head .hive-desktop-toggle{order:-1}
-.hive-shell .hive-head .brand{flex:none;width:100%;justify-content:center;margin:0}
-.hive-shell .hive-head .brand img.brand-full{width:108px;height:108px}
+/* One full bee wordmark doubles as the menu button. */
+.hive-shell .hive-head{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;padding:0 3px 12px}
+.hive-shell .hive-head .hive-desktop-toggle{width:116px;height:116px;padding:5px;border-radius:20px}
 .hive-shell.hive-collapsed .hive-head{padding-inline:0}
+.hive-shell.hive-collapsed .hive-head .hive-desktop-toggle{width:62px;height:62px;padding:2px;border-radius:15px}
 @media(max-width:850px){
- .hive-shell .hive-head .hive-close{order:-1;align-self:flex-end}
- .hive-shell .hive-head .brand img.brand-full{width:100px;height:100px}
+ .hive-shell .hive-head{justify-content:center;position:relative;padding-inline:44px}
+ .hive-shell .hive-head .hive-desktop-toggle{display:grid;width:100px;height:100px}
+ .hive-shell .hive-head .hive-close{position:absolute;right:0;top:0}
+ .hive-shell .hive-mobile-toggle{width:64px;height:64px;padding:2px}
+ .hive-shell .topbar{min-height:76px}
 }
