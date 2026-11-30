@@ -1,3 +1,4 @@
+import {videoEnabled} from './video-policy.js';
 import {DRIVE_API_KEY} from './drive-player-config.js';
 // A resource-key protected file may need a header that video cannot send.
 export function driveCandidate(file,key=DRIVE_API_KEY){
@@ -16,7 +17,7 @@ export function showDriveOriginal(el){
 export function mediaTime(s){if(!Number.isFinite(s)||s<0)return '00:00';s=Math.floor(s);return (s>=3600?Math.floor(s/3600)+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
 export function startDrivePilot(el){
  const pilot=el.closest('.kd-drive-pilot'),root=pilot?.closest('.mat-drive-video'),frame=root?.querySelector('iframe'),host=pilot?.querySelector('.kd-drive-custom'),status=pilot?.querySelector('.kd-drive-status');
- if(!frame||!host||!status||!host.hidden)return;
+ if(!videoEnabled()||!frame||!host||!status||!host.hidden)return;
  const src=frame.dataset.originalSrc||frame.getAttribute('src'),url=driveCandidate({id:pilot.dataset.driveId});
  if(!src||!url)return;
  const original=pilot.querySelector('.kd-drive-original');
@@ -25,9 +26,11 @@ export function startDrivePilot(el){
  host.querySelector('.kd-player-screen').append(video);
  const seek=host.querySelector('.kd-player-seek input'),time=host.querySelector('.kd-player-time'),play=host.querySelector('[data-control=play]'),mute=host.querySelector('[data-control=mute]'),volume=host.querySelector('.kd-player-volume input');
  let active=true,timeout,observer;
- const dispose=()=>{if(!active)return;active=false;clearTimeout(timeout);observer?.disconnect();video.pause();video.removeAttribute('src');video.load();};
+ const dispose=()=>{if(!active)return;active=false;clearTimeout(timeout);observer?.disconnect();document.removeEventListener('kd-video-disabled',onDisabled);video.pause();video.removeAttribute('src');video.load();};
  const sync=()=>{if(!active)return;const duration=video.duration,ready=Number.isFinite(duration)&&duration>0;seek.disabled=!ready;seek.max=ready?String(duration):'1';seek.value=String(ready?Math.min(video.currentTime,duration):0);time.textContent=mediaTime(video.currentTime)+' / '+mediaTime(duration);play.textContent=video.paused?'▶ Відтворити':'Ⅱ Пауза';mute.textContent=video.muted?'Увімкнути звук':'Вимкнути звук';volume.value=String(video.volume);};
  const restore=message=>{if(!active)return;dispose();if(document.fullscreenElement===host)document.exitFullscreen?.().catch(()=>{});host.hidden=true;host.replaceChildren();frame.src=src;frame.hidden=false;el.hidden=false;if(original)original.hidden=true;status.textContent=message;};
+ const onDisabled=()=>restore('Власний плеєр вимкнено або стан недоступний. Використовується Google Drive.');
+ document.addEventListener('kd-video-disabled',onDisabled);
  const fail=()=>restore('Google Drive не надав сумісний прямий відеопотік. Повернули стандартний переглядач; відео не змінено.');
  const begin=()=>{const p=video.play();p?.catch(err=>{if(!active)return;if(err.name==='NotAllowedError')status.textContent='Натисніть «Відтворити», щоб почати перегляд.';else if(err.name!=='AbortError')fail();});};
  for(const event of ['timeupdate','durationchange','play','pause','volumechange','ended'])video.addEventListener(event,sync);

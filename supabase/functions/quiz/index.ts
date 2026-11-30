@@ -52,6 +52,16 @@ async function handle(b:any,u:any,ip:string,rawAuth:string){
  if(!u)fail('Увійдіть до кабінету.',401);await limit('password:'+u.id,10);const p=passwordValid(b.newPassword);if(p===b.currentPassword||!await verify(u,String(b.currentPassword||'')))fail('Перевірте поточний пароль. Новий має відрізнятися.');const salt=uid();const next=await db(`kd_users?id=eq.${u.id}&auth_version=eq.${u.auth_version}`,'PATCH',{password_hash:salt+':'+await password(p,salt),iterations:600000,must_change:false,auth_version:u.auth_version+1});if(!next.length)fail('Повторіть вхід.',409);return issue(next[0]);
  }
  if(u?.must_change)fail('Спочатку змініть тимчасовий пароль.',403);
+ if(action==='videoSettings'||action==='videoSettingsUpdate'){
+ if(action==='videoSettingsUpdate'){
+  admin(u);
+  if(typeof b.enabled!=='boolean')fail('Некоректний стан відеоплеєра.');
+  await db('kd_video_settings?id=eq.1','PATCH',{enabled:b.enabled,updated_at:new Date().toISOString()});
+ }
+ const row=await one('kd_video_settings?id=eq.1&select=enabled,updated_at');
+ if(!row)fail('Налаштування відео недоступні.',503);
+ return {enabled:row.enabled===true,updatedAt:row.updated_at};
+ }
  if(typeof action==='string'&&action.startsWith('material'))return handleMaterial(b,u,ip);
  if(action==='lookup'){
  const pin=String(b.code||'');if(!/^\d{6}$/.test(pin))fail('Код має містити 6 цифр.');await limit('lookup:'+ip,150,300);const s=await one(`kd_sessions?code=eq.${pin}&status=in.(active,paused)&select=id,title,subject,classes,status,data`);if(!s)fail('Активний тест за цим кодом не знайдено.',404);return {title:s.title,subject:s.subject,classes:s.classes,status:s.status,...sessionTiming(s.data),scale:s.data.scale};

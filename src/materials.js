@@ -1,3 +1,4 @@
+import {refreshVideoPolicy,videoEnabled,watchVideoPolicy} from './video-policy.js';
 import {startDrivePilot,showDriveOriginal} from './material-video-pilot.js';
 import {childrenOf,moveBlock,duplicateBlock,removeBlock,copyBlocks} from './material-layout.js';
 import {mountRichEditors} from './material-rich-editor.js';
@@ -5,6 +6,7 @@ import {BLOCKS,blankMaterial,blankBlock,editable,esc as h} from './material-mode
 import {materialEditor} from './material-editor.js';
 import {materialHTML,imageSource} from './material-players.js';
 export function materialTools({S,api,render,toast,modal,brand}){
+ watchVideoPolicy(api);
  let rows=[],favorites=[],catalog=[],topics=[],current=null,edit=null,mode='catalog',filters={},saveTimer,pending=null,dirty=false,generation=0,views=null;
  const teacher=()=>['teacher','admin'].includes(S.user?.role),key=()=>`kd-material-draft:${S.user?.id}`,btn=(text,act,attrs='',cls='outline')=>`<button class="${cls}" data-act="mat-${act}" ${attrs}>${text}</button>`,pageLink=id=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('view','materials');u.searchParams.set('material',id);return u.href};
  async function load(){if(!Object.keys(filters).length){const params=new URLSearchParams(location.search);for(const k of ['skill','group'])if(params.get(k))filters[k]=params.get(k);}const [a,b]=await Promise.all([api('materials',{mine:mode==='mine',deleted:mode==='trash'}),api('materialCatalog')]);rows=a.materials;favorites=a.favorites;catalog=b.items;topics=b.topics;}
@@ -35,7 +37,7 @@ export function materialTools({S,api,render,toast,modal,brand}){
  document.addEventListener('change',e=>{if(S.view!=='materials')return;const el=e.target;if(el.dataset.matFilter&&el.dataset.matFilter!=='search'){filters[el.dataset.matFilter]=el.value;draw();}if(edit&&['subject','section'].includes(el.dataset.matField))draw();});
  window.addEventListener('beforeunload',e=>{if(edit&&dirty){e.preventDefault();e.returnValue='';}});
  async function leave(){clearTimeout(saveTimer);if(edit&&dirty){try{await save(true)}catch(e){if(!confirm(e.message+' Залишити редактор? Локальна чернетка збережена.'))throw e;}}edit=null;current=null;document.body.classList.remove('mat-reading');}
- async function open(id){await leave();const r=await api('materialGet',{id});current=r.material;views=r.views;api('materialView',{id}).catch(()=>{});draw();}
+ async function open(id){await leave();const r=await api('materialGet',{id});current=r.material;views=r.views;if(current.blocks.some(b=>b.type==='video'))await refreshVideoPolicy(api);api('materialView',{id}).catch(()=>{});draw();}
  async function click(a,el){if(!a.startsWith('mat-'))return false;const id=el.dataset.id,b=edit?.blocks.find(x=>x.id===el.closest('[data-block-id]')?.dataset.blockId);el.closest('.mat-action-menu')?.removeAttribute('open');switch(a){
  case 'mat-image':modal(`<div class="mat-lightbox"><img src="${h(el.dataset.src)}" alt="Збільшене зображення"></div>`);break;
  case 'mat-pdf-layout':{const root=el.closest('.mat-type-pdf');const frame=root.querySelector('.mat-pdf-frame');frame.dataset.layout=el.dataset.layout;const iframe=frame.querySelector('iframe');if(iframe)iframe.src=iframe.src;root.querySelectorAll('[data-act="mat-pdf-layout"]').forEach(b=>{b.classList.toggle('selected',b===el);b.setAttribute('aria-pressed',String(b===el))});break;}
@@ -47,7 +49,7 @@ export function materialTools({S,api,render,toast,modal,brand}){
  case 'mat-back':await leave();await load();draw();break;
  case 'mat-edit':await leave();current=(await api('materialGet',{id})).material;edit=structuredClone(current);dirty=false;draw();break;
  case 'mat-save':await save(true);break;
- case 'mat-preview':modal(materialHTML({...edit,author_name:S.user.name}));break;
+ case 'mat-preview':if(edit.blocks.some(b=>b.type==='video'))await refreshVideoPolicy(api);modal(materialHTML({...edit,author_name:S.user.name}));break;
  case 'mat-add':if(edit.blocks.length>=60)throw Error('Максимум 60 блоків.');{const x=blankBlock(el.dataset.type);if(x.type==='columns')x.mobile='stack';x.credit.author=S.user.name;edit.blocks.push(x);}changed();draw();break;
  case 'mat-move':edit.blocks=moveBlock(edit.blocks,b.id,Number(el.dataset.dir));changed();draw();break;
  case 'mat-duplicate':edit.blocks=duplicateBlock(edit.blocks,b.id);changed();draw();break;
@@ -60,7 +62,7 @@ export function materialTools({S,api,render,toast,modal,brand}){
  case 'mat-trash':if(confirm('Перемістити матеріал до кошика?')){await api('materialTrash',{id});await leave();await load();draw();}break;
  case 'mat-restore':await api('materialTrash',{id,restore:true});await load();draw();break;
  case 'mat-copy':{const source=current;edit=structuredClone(source);edit.id=crypto.randomUUID();edit.revision=0;edit.visibility='draft';edit.title+=' (копія)';edit.author_name=S.user.name;delete edit.owner;edit.blocks=copyBlocks(edit.blocks);for(const b of edit.blocks){if(b.credit.kind==='own'&&source.owner!==S.user.id)b.credit={...b.credit,kind:'borrowed',source:pageLink(source.id),confirmed:false};}current=null;changed();draw();break;}
- case 'mat-drive-try':startDrivePilot(el);break;
+ case 'mat-drive-try':{el.disabled=true;try{await refreshVideoPolicy(api);if(el.isConnected&&videoEnabled())startDrivePilot(el);}finally{el.disabled=false;}break;}
  case 'mat-drive-original':showDriveOriginal(el);break;
  case 'mat-reading':document.body.classList.toggle('mat-reading');break;
  case 'mat-fullscreen':{const page=document.getElementById('material-page');if(document.fullscreenElement)await document.exitFullscreen();else if(page.requestFullscreen)await page.requestFullscreen();else toast('Повноекранний режим не підтримується цим браузером.');break;}
