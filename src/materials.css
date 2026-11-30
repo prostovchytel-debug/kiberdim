@@ -47,3 +47,24 @@
  .mat-video-player.mat-drive-video iframe{min-height:400px;min-height:max(400px,calc(56.25cqw + 96px))}
  .mat-video-source a{min-height:40px;display:inline-flex;align-items:center;max-width:100%;box-sizing:border-box}
 }
+
+/* User-initiated Drive player beta. Standard preview stays the default. */
+.kd-drive-pilot{margin-top:12px;min-width:0}
+.kd-drive-status{margin:8px 0;color:#536b8a;overflow-wrap:anywhere}
+.kd-drive-status:empty{display:none}
+.mat-drive-video iframe[hidden],.kd-drive-pilot [hidden]{display:none!important}
+.kd-drive-custom{background:#142d4e;border-radius:14px;overflow:hidden;color:#fff;max-width:100%;min-width:0}
+.kd-player-brand{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:12px 14px;font-weight:750;color:#ffcf45}
+.kd-player-brand small{color:#d2e2f8;font-weight:400}
+.kd-player-screen{background:#000;min-width:0}
+.kd-drive-custom .kd-player-screen video{display:block;width:100%;height:auto;aspect-ratio:auto;max-height:70vh;object-fit:contain;border-radius:0}
+.kd-player-controls{padding:12px;display:grid;gap:10px}
+.kd-player-seek{display:grid;gap:6px;min-width:0;color:#dbe9fc;font-size:.82rem}
+.kd-player-controls input[type=range]{width:100%;min-width:0;min-height:26px;padding:0;accent-color:#ffcf45}
+.kd-player-buttons{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.kd-player-buttons button,.kd-player-buttons select{background:#25496e;color:white;border:1px solid #526f91;border-radius:8px;padding:7px 10px;min-height:40px;font-size:.8rem;max-width:100%}
+.kd-player-buttons label{color:#e0eafb;font-size:.75rem;display:flex;align-items:center;gap:5px}
+.kd-player-volume input{max-width:80px}
+.kd-drive-custom:fullscreen{display:flex;flex-direction:column;justify-content:center;background:#000;border-radius:0;overflow:auto}
+.kd-drive-custom:fullscreen .kd-player-screen video{max-height:calc(100dvh - 160px);object-fit:contain}
+@media(max-width:600px){.kd-player-controls{padding:8px}.kd-player-buttons{gap:5px}.kd-player-buttons button{min-height:44px;padding:6px 8px}.kd-player-volume{display:none!important}.kd-player-brand{font-size:.85rem}}
