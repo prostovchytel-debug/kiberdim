@@ -10,12 +10,13 @@ export function materialHandler({db,one,allRows,ids,teacher,admin,fail,limit,dig
  return {materials:rows.filter(m=>b.deleted?editable(m,u):readable(m,u)),favorites:favorites.map(x=>x.material_id)};
  }
  if(a==='materialCatalog')return {items:await allRows('kd_catalog?deleted_at=is.null&select=kind,name&order=name'),topics:await allRows('kd_material_topics?select=*&order=section,topic')};
- if(a==='materialGet'){const material=await get();return {material,views:editable(material,u)?(await allRows(`kd_material_views?material_id=eq.${material.id}&select=day`)).length:null};}
+ if(a==='materialGet'){const material=structuredClone(await get());for(const block of material.blocks||[]){if(block.type!=='test'||!block.testSessionId)continue;const s=await one(`kd_sessions?id=eq.${ids(block.testSessionId)}&owner=eq.${material.owner}&deleted_at=is.null&moderated_at=is.null&select=id,code,mode,status,title`);if(s){block.testMode=s.mode||'graded';block.testTitle=s.title;if(['active','paused'].includes(s.status))block.testCode=s.code;}}return {material,views:editable(material,u)?(await allRows(`kd_material_views?material_id=eq.${material.id}&select=day`)).length:null};}
  if(a==='materialMetadata'){teacher(u);await limit('material-metadata:'+u.id,50);return materialMetadata(b.url);}
  if(a==='materialSave'){
  teacher(u);await limit('material-save:'+u.id,180);const id=ids(b.material?.id),old=await one(`kd_materials?id=eq.${id}`);if(old&&(!editable(old,u)||old.deleted_at))fail('Редагування недоступне.',403);
  if(old&&b.material.revision!==old.revision)fail('Матеріал змінено в іншому вікні. Відкрийте актуальну версію.',409);
  let data;try{data=validateMaterial(b.material,u,await allRows('kd_catalog?deleted_at=is.null'),old)}catch(e){fail(e.message)}
+ for(const block of data.blocks){if(!block.testSessionId)continue;const session=await one(`kd_sessions?id=eq.${ids(block.testSessionId)}&owner=eq.${u.id}&deleted_at=is.null&moderated_at=is.null&select=id,subject`);if(!session||session.subject!==data.subject)fail('Оберіть власне тестування з цього предмета.',403);}
  data={...data,types:[...new Set(data.blocks.map(x=>x.type))],updated_at:new Date().toISOString(),revision:(old?.revision||0)+1};
  const saved=await db(old?`kd_materials?id=eq.${id}&revision=eq.${old.revision}`:'kd_materials',old?'PATCH':'POST',old?data:{...data,id,owner:u.id,author_name:u.name});if(!saved.length)fail('Матеріал змінено. Оновіть сторінку.',409);
  if(data.section&&data.topic&&data.visibility!=='draft')await db('kd_material_topics?on_conflict=subject,section,topic','POST',{subject:data.subject,section:data.section,topic:data.topic},{Prefer:'resolution=ignore-duplicates,return=representation'});

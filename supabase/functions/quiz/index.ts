@@ -1,3 +1,4 @@
+import {testingMode,anonymousValue,diagnosticSummary} from './test-modes.js';
 import {sessionTiming,applyLaunchOptions,remainingTime,totalExpired,expireRemaining} from './session-timing.mjs';
 import {materialHandler} from './material-handler.js';
 import {solveSelection} from './selection.js';
@@ -32,11 +33,15 @@ async function state(raw:string){
  for(let retry=0;retry<3;retry++){
  const {a,s,h}=await attempt(raw);const d=a.data;
  if(!a.done&&s.status==='active'){const now=clock(s);if(totalExpired(s.data,d,now)){expireRemaining(d);const ok=await rpc('kd_commit_attempt',{p_id:a.id,p_token:h,p_revision:a.revision,p_session_revision:s.revision,p_data:d,p_done:true});if(!ok)continue;a.done=true;}else if(d.started===null){d.started=now;if(sessionTiming(s.data).timerMode==='total'&&d.totalStarted==null)d.totalStarted=now;const ok=await rpc('kd_commit_attempt',{p_id:a.id,p_token:h,p_revision:a.revision,p_session_revision:s.revision,p_data:d,p_done:false});if(!ok)continue;}}
- const r={id:a.id,title:s.title,subject:s.subject,status:s.status,done:a.done,index:d.index,count:d.questions.length,...sessionTiming(s.data),feedback:s.data.feedback,scale:s.data.scale,totalExpired:d.totalExpired===true,name:a.name,className:a.class_name,serverNow:Date.now()};
+ const r={id:a.id,title:s.title,subject:s.subject,status:s.status,done:a.done,index:d.index,count:d.questions.length,...sessionTiming(s.data),feedback:s.data.feedback,scale:s.data.scale,totalExpired:d.totalExpired===true,mode:s.mode||'graded',name:a.name,className:a.class_name,serverNow:Date.now()};
  if(a.done)return {...r,result:{...studentReport(report(s.data,d.questions,d.answers)),teacherComment:a.comment_visible?a.teacher_comment||'':''}};
  if(s.status==='closed'||s.status==='cancelled')return {...r,stopped:true};
  const q=d.questions[d.index];return {...r,question:publicQuestion(q),remainingMs:remainingTime(s.data,d,clock(s))};
  }fail('Стан змінився. Оновіть сторінку.',409);
+}
+function modeReport(s:any,aa:any[]){
+ const session={id:s.id,title:s.title,subject:s.subject,classes:s.classes,status:s.status,code:s.code,created:s.created_at,scale:s.data.scale,mode:s.mode,...sessionTiming(s.data),feedback:s.data.feedback};
+ return {session,students:[],roster:[],sections:[],questions:[],diagnostic:s.mode==='diagnostic'?diagnosticSummary(s,aa,report):null};
 }
 const handleMaterial=materialHandler({db,one,allRows,ids,teacher,admin,fail,limit,digest});
 async function handle(b:any,u:any,ip:string,rawAuth:string){
@@ -81,13 +86,14 @@ async function handle(b:any,u:any,ip:string,rawAuth:string){
  if(action==='oversightSessions'){
   admin(u);const owners=await allRows('kd_users?role=in.(admin,teacher)&select=id,name&order=id');
   const names=new Map(owners.map((x:any)=>[x.id,x.name]));
-  const rows=await allRows('kd_sessions?select=id,owner,title,subject,classes,status,created_at,deleted_at,moderated_at&order=created_at.desc,id');
+  const rows=await allRows('kd_sessions?select=id,owner,title,subject,classes,status,mode,created_at,deleted_at,moderated_at&order=created_at.desc,id');
   return {sessions:rows.map((s:any)=>({...s,author:names.get(s.owner)||'Невідомий учитель'}))};
  }
  if(action==='oversightSession'){
-  admin(u);const s=await one(`kd_sessions?id=eq.${ids(b.id)}&select=id,title,subject,owner,classes,status,created_at,deleted_at,moderated_at,data`);
+  admin(u);const s=await one(`kd_sessions?id=eq.${ids(b.id)}&select=id,title,subject,owner,classes,status,mode,created_at,deleted_at,moderated_at,data`);
   if(!s)fail('Сеанс не знайдено.',404);
   const rows=await allRows(`kd_attempts?session_id=eq.${s.id}&select=id,name,class_name,done,data,deleted_at,created_at,finished_at,teacher_comment,comment_visible&order=created_at,id`);
+  if(s.mode!=='graded'&&s.mode)return modeReport(s,rows);
   return {session:{id:s.id,title:s.title,subject:s.subject,classes:s.classes,status:s.status,scale:s.data.scale,deleted_at:s.deleted_at,moderated_at:s.moderated_at},
    students:rows.map((a:any)=>({id:a.id,name:a.name,className:a.class_name,done:a.done,deleted_at:a.deleted_at,created_at:a.created_at,finished_at:a.finished_at,result:a.done?{...report(s.data,a.data.questions,a.data.answers),teacherComment:a.teacher_comment||'',commentVisible:a.comment_visible===true}:null,
     answers:(a.data.answers||[]).map((v:any)=>({id:v.id,value:v.value,points:v.points,max:v.max,expired:v.expired})),questions:(a.data.questions||[]).map((q:any)=>({id:q.id,text:q.text,options:q.options,correct:q.correct,format:q.format,points:q.points,image:q.image,type:q.type,groups:q.groups}))}))};
@@ -97,12 +103,19 @@ async function handle(b:any,u:any,ip:string,rawAuth:string){
  }
  if(typeof action==='string'&&action.startsWith('material'))return handleMaterial(b,u,ip);
  if(action==='lookup'){
- const pin=String(b.code||'');if(!/^\d{6}$/.test(pin))fail('Код має містити 6 цифр.');await limit('lookup:'+ip,150,300);const s=await one(`kd_sessions?code=eq.${pin}&status=in.(active,paused)&moderated_at=is.null&select=id,title,subject,classes,status,data`);if(!s)fail('Активний тест за цим кодом не знайдено.',404);return {title:s.title,subject:s.subject,classes:s.classes,status:s.status,...sessionTiming(s.data),scale:s.data.scale};
+ const pin=String(b.code||'');if(!/^\d{6}$/.test(pin))fail('Код має містити 6 цифр.');await limit('lookup:'+ip,150,300);const s=await one(`kd_sessions?code=eq.${pin}&status=in.(active,paused)&deleted_at=is.null&moderated_at=is.null&select=id,title,subject,classes,status,mode,data`);if(!s)fail('Активний тест за цим кодом не знайдено.',404);return {title:s.title,subject:s.subject,classes:s.classes,status:s.status,mode:s.mode||'graded',...sessionTiming(s.data),scale:s.data.scale};
+ }
+ if(action==='practiceGet'){
+  const pin=String(b.code||'');if(!/^\d{6}$/.test(pin))fail('Перевірте код.');await limit('practice:'+ip,120,300);
+  const s=await one(`kd_sessions?code=eq.${pin}&mode=eq.practice&status=eq.active&deleted_at=is.null&moderated_at=is.null`);if(!s)fail('Тренування недоступне.',404);
+  const t=await one(`kd_tests?id=eq.${s.test_id}&practice_only=eq.true&deleted_at=is.null&moderation_blocked_at=is.null&select=id`);if(!t)fail('Тренування недоступне.',404);
+  return {test:s.data,questions:variant(s.data)};
  }
  if(action==='join'){
- await limit('join:'+ip,200,600);const pin=String(b.code||'');if(!/^\d{6}$/.test(pin))fail('Перевірте код.');const s=await one(`kd_sessions?code=eq.${pin}&status=eq.active&moderated_at=is.null`);if(!s)fail('Тест ще не розпочато, призупинено або завершено.',404);
- const name=u?.role==='student'?u.name:text(b.name,100).replace(/\s+/g,' '),cl=u?.role==='student'?u.class_name:text(b.className,30);if(name.split(' ').length<2)fail('Введіть прізвище та ім’я.');if(!s.classes.includes(cl))fail('Цей клас не бере участі в сеансі.');
- const t=token(),qs=variant(s.data);await rpc('kd_join',{p_session:s.id,p_token:await digest(t),p_user:u?.role==='student'?u.id:null,p_name:name,p_class:cl,p_data:{questions:qs,index:0,answers:[],started:null}});return {attemptToken:t,...await state(t)};
+ await limit('join:'+ip,200,600);const pin=String(b.code||'');if(!/^\d{6}$/.test(pin))fail('Перевірте код.');const s=await one(`kd_sessions?code=eq.${pin}&status=eq.active&deleted_at=is.null&moderated_at=is.null`);if(!s)fail('Тест ще не розпочато, призупинено або завершено.',404);
+ if(s.mode==='practice')fail('Тренування працює локально без запису результатів.',400);
+ const anonymous=s.mode==='diagnostic',name=anonymous?'':u?.role==='student'?u.name:text(b.name,100).replace(/\s+/g,' '),cl=anonymous&&s.classes.length===1?s.classes[0]:!anonymous&&u?.role==='student'?u.class_name:text(b.className,30);if(!anonymous&&name.split(' ').length<2)fail('Введіть прізвище та ім’я.');if(!s.classes.includes(cl))fail('Цей клас не бере участі в сеансі.');
+ const t=token(),qs=variant(s.data);await rpc('kd_join',{p_session:s.id,p_token:await digest(t),p_user:!anonymous&&u?.role==='student'?u.id:null,p_name:name,p_class:cl,p_data:{questions:qs,index:0,answers:[],started:null}});return {attemptToken:t,...await state(t)};
  }
  if(action==='attemptStatus'){const {a,s}=await attempt(b.attemptToken);return {status:s.status,done:a.done};}
  if(action==='state')return state(b.attemptToken);
@@ -113,7 +126,7 @@ async function handle(b:any,u:any,ip:string,rawAuth:string){
  if(idx!==d.index||d.started===null)fail('Оновіть поточне запитання.',409);
  const now=clock(s);if(totalExpired(s.data,d,now)){expireRemaining(d);const ok=await rpc('kd_commit_attempt',{p_id:a.id,p_token:h,p_revision:a.revision,p_session_revision:s.revision,p_data:d,p_done:true});if(!ok)fail('Стан змінився. Оновіть сторінку.',409);return {accepted:true,done:true,index:d.index,feedback:null};}
  const q=d.questions[idx],expired=sessionTiming(s.data).timerMode==='question'&&now>d.started+q.seconds*1000+1000;
- const value=expired?null:b.value;const points=scoreQuestion(q,value);const review={points,max:q.points,correct:q.correct,explanation:q.explanation,value,expired};
+ const value=expired?null:s.mode==='diagnostic'?anonymousValue(q,b.value):b.value;const points=scoreQuestion(q,value);const review={points,max:q.points,correct:q.correct,explanation:q.explanation,value,expired};
  d.answers.push({id:q.id,type:q.type,section:q.section,points,max:q.points,value,expired,review});d.index++;d.started=null;
  const done=d.index===d.questions.length;const ok=await rpc('kd_commit_attempt',{p_id:a.id,p_token:h,p_revision:a.revision,p_session_revision:s.revision,p_data:d,p_done:done});if(!ok)fail('Стан змінився. Спробуйте надіслати відповідь ще раз.',409);return {accepted:true,done,index:d.index,feedback:s.data.feedback?review:null};
  }
@@ -201,36 +214,37 @@ async function handle(b:any,u:any,ip:string,rawAuth:string){
  if(action==='diagnosticBankDelete'){await owned('kd_diagnostic_bank',b.id,u);await db(`kd_diagnostic_bank?id=eq.${ids(b.id)}&owner=eq.${u.id}`,'DELETE');return {ok:true};}
  if(action==='reportComment'){
  const a=await one(`kd_attempts?id=eq.${ids(b.id)}&deleted_at=is.null`);if(!a||!a.done)fail('Завершений результат не знайдено.',404);
- const session=await owned('kd_sessions',a.session_id,u);if(session.deleted_at)fail('Сеанс видалено.',404);
+ const session=await owned('kd_sessions',a.session_id,u);if(session.deleted_at)fail('Сеанс видалено.',404);if(session.mode==='diagnostic'||session.mode==='practice')fail('Індивідуальні коментарі в цьому режимі недоступні.',403);
  if(typeof b.comment!=='string'||b.comment.length>4000)fail('Коментар: максимум 4000 символів.');
  await db(`kd_attempts?id=eq.${a.id}`,'PATCH',{teacher_comment:b.comment,comment_visible:b.visible===true});return {ok:true};
  }
- if(action==='resultTrash'){await rpc('kd_trash_result',{p_actor:u.id,p_kind:b.kind,p_id:ids(b.id),p_restore:b.restore===true});return {ok:true};}
+ if(action==='resultTrash'){if(b.kind==='result'){const a=await one(`kd_attempts?id=eq.${ids(b.id)}&select=session_id`);if(a){const s=await owned('kd_sessions',a.session_id,u);if(s.mode==='diagnostic')fail('Анонімні роботи не видаляються окремо.',403);}}await rpc('kd_trash_result',{p_actor:u.id,p_kind:b.kind,p_id:ids(b.id),p_restore:b.restore===true});return {ok:true};}
  if(action==='deletedResults'){
  const ss=await allRows(`kd_sessions?owner=eq.${u.id}&order=created_at.desc,id`),sessions=[],results=[];
  for(const s of ss){if(s.deleted_at){sessions.push({id:s.id,title:s.title,classes:s.classes,deleted_at:s.deleted_at});continue;}
+ if(s.mode==='diagnostic'||s.mode==='practice')continue;
  const aa=await allRows(`kd_attempts?session_id=eq.${s.id}&deleted_at=not.is.null&select=id,name,class_name,deleted_at&order=deleted_at.desc,id`);
  results.push(...aa.map((a:any)=>({...a,title:s.title,sessionId:s.id})));}return {sessions,results};
  }
- if(action==='tests')return {tests:await db(`kd_tests?owner=eq.${u.id}&deleted_at=is.null&order=updated_at.desc`),sessions:await db(`kd_sessions?owner=eq.${u.id}&deleted_at=is.null&select=id,title,subject,code,classes,status,created_at,ended_at&order=created_at.desc&limit=200`)};
+ if(action==='tests')return {tests:await db(`kd_tests?owner=eq.${u.id}&deleted_at=is.null&order=updated_at.desc`),sessions:await db(`kd_sessions?owner=eq.${u.id}&deleted_at=is.null&select=id,test_id,title,subject,code,classes,status,mode,moderated_at,created_at,ended_at&order=created_at.desc&limit=200`)};
  if(action==='saveTest'){
  const t=b.draft===true?prepareDraft(b.test):validateTest(b.test);t.isDraft=b.draft===true;ids(t.id);if(u.role!=='admin'&&!u.subjects.includes(t.subject))fail('Оберіть предмет зі своєї картки.',403);
  const existing=await one(`kd_tests?id=eq.${t.id}`);if(existing?.deleted_at)fail('Спочатку відновіть тест у розділі «Видалені».',409);if(existing&&existing.owner!==u.id)fail('Цей тест належить іншому вчителю.',403);
  t.author=u.name;if(existing)await db(`kd_tests?id=eq.${t.id}&owner=eq.${u.id}`,'PATCH',{data:t,updated_at:new Date().toISOString()});else await db('kd_tests','POST',{id:t.id,owner:u.id,data:t});return {test:t};
  }
  if(action==='launch'){
- const t=await owned('kd_tests',b.id,u),classes=list(b.classes);if(!classes.length)fail('Оберіть класи.');const catalog=await db('kd_catalog?kind=eq.class&deleted_at=is.null');if(classes.some(c=>!catalog.some((x:any)=>x.name===c)))fail('Додайте клас у довідник адміністратора.');
- if(t.deleted_at)fail('Тест видалено.',404);if(t.moderation_blocked_at)fail('Тест заблоковано модератором.',403);if(t.data.isDraft)fail('Спочатку збережіть готовий тест.');const data=applyLaunchOptions(validateTest(t.data),b.options);if(b.plan){solveSelection(data,b.plan);data.launchPlan=b.plan;}for(let i=0;i<8;i++){const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);try{const [s]=await db('kd_sessions','POST',{owner:u.id,test_id:t.id,code,title:data.title,subject:data.subject,classes,data});return {session:{id:s.id,code:s.code,title:s.title}};}catch(e){if(e.status!==409)throw e;}}fail('Не вдалося створити код. Повторіть запуск.');
+ const t=await owned('kd_tests',b.id,u),mode=testingMode(b.mode),classes=mode==='practice'?[]:list(b.classes);if(mode!=='practice'&&!classes.length)fail('Оберіть класи.');const catalog=await db('kd_catalog?kind=eq.class&deleted_at=is.null');if(classes.some(c=>!catalog.some((x:any)=>x.name===c)))fail('Додайте клас у довідник адміністратора.');
+ if(t.deleted_at)fail('Тест видалено.',404);if(t.moderation_blocked_at)fail('Тест заблоковано модератором.',403);if(t.data.isDraft)fail('Спочатку збережіть готовий тест.');if(mode==='practice'&&await one(`kd_sessions?test_id=eq.${t.id}&mode=neq.practice&select=id&limit=1`))fail('Створіть окремий тренувальний тест: цей уже використовувався для оцінювання або діагностики.',409);if(mode!=='practice'&&t.practice_only)fail('Це тренувальний тест. Його ключі вже відкриті.',409);if(mode==='practice'&&b.confirmPractice!==true)fail('Підтвердьте публікацію ключів окремого тренувального тесту.');const data=applyLaunchOptions(validateTest(t.data),mode==='practice'?{timerMode:'none',feedback:true}:b.options);if(b.plan){solveSelection(data,b.plan);data.launchPlan=b.plan;}for(let i=0;i<8;i++){const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);try{const [s]=await db('kd_sessions','POST',{owner:u.id,test_id:t.id,code,title:data.title,subject:data.subject,classes,data,mode});return {session:{id:s.id,code:s.code,title:s.title}};}catch(e){if(e.status!==409)throw e;}}fail('Не вдалося створити код. Повторіть запуск.');
  }
  if(action==='sessionAction'){await owned('kd_sessions',b.id,u);if(!['pause','resume','close','cancel'].includes(b.command))fail('Невідома дія.');await rpc('kd_session_action',{p_id:b.id,p_owner:u.id,p_action:b.command});return {ok:true};}
  if(action==='sessionReport'){
- const s=await owned('kd_sessions',b.id,u);if(s.deleted_at)fail('Сеанс видалено.',404);const aa=await db(`kd_attempts?session_id=eq.${s.id}&deleted_at=is.null&order=created_at&limit=1000`);if(s.status==='active'&&sessionTiming(s.data).timerMode==='total'){const now=clock(s);for(const a of aa){if(!a.done&&totalExpired(s.data,a.data,now)){const d=expireRemaining(structuredClone(a.data));const ok=await rpc('kd_commit_attempt',{p_id:a.id,p_token:a.token_hash,p_revision:a.revision,p_session_revision:s.revision,p_data:d,p_done:true});if(ok){a.data=d;a.done=true;}}}}const students=aa.map((a:any)=>({id:a.id,userId:a.user_id,name:a.name,className:a.class_name,done:a.done,index:a.data.index,count:a.data.questions.length,created:a.created_at,result:a.done?{...report(s.data,a.data.questions,a.data.answers),teacherComment:a.teacher_comment||'',commentVisible:a.comment_visible===true}:null,answers:a.data.answers.map((v:any)=>({id:v.id,type:v.type,section:v.section,points:v.points,max:v.max,value:v.value,expired:v.expired})),questionIds:a.data.questions.map((q:any)=>q.id)}));
- const enrolled=await db(`kd_users?role=eq.student&blocked=eq.false&deleted_at=is.null&select=id,name,class_name`);const roster=enrolled.filter((a:any)=>s.classes.includes(a.class_name));return {session:{id:s.id,title:s.title,subject:s.subject,code:s.code,status:s.status,classes:s.classes,created:s.created_at,scale:s.data.scale,...sessionTiming(s.data),feedback:s.data.feedback},students,roster,sections:s.data.sections,questions:s.data.questions};
+ const s=await owned('kd_sessions',b.id,u);if(s.deleted_at)fail('Сеанс видалено.',404);const aa=await db(`kd_attempts?session_id=eq.${s.id}&deleted_at=is.null&order=created_at&limit=1000`);if(s.status==='active'&&sessionTiming(s.data).timerMode==='total'){const now=clock(s);for(const a of aa){if(!a.done&&totalExpired(s.data,a.data,now)){const d=expireRemaining(structuredClone(a.data));const ok=await rpc('kd_commit_attempt',{p_id:a.id,p_token:a.token_hash,p_revision:a.revision,p_session_revision:s.revision,p_data:d,p_done:true});if(ok){a.data=d;a.done=true;}}}}if(s.mode==='diagnostic'||s.mode==='practice')return modeReport(s,aa);const students=aa.map((a:any)=>({id:a.id,userId:a.user_id,name:a.name,className:a.class_name,done:a.done,index:a.data.index,count:a.data.questions.length,created:a.created_at,result:a.done?{...report(s.data,a.data.questions,a.data.answers),teacherComment:a.teacher_comment||'',commentVisible:a.comment_visible===true}:null,answers:a.data.answers.map((v:any)=>({id:v.id,type:v.type,section:v.section,points:v.points,max:v.max,value:v.value,expired:v.expired})),questionIds:a.data.questions.map((q:any)=>q.id)}));
+ const enrolled=await db(`kd_users?role=eq.student&blocked=eq.false&deleted_at=is.null&select=id,name,class_name`);const roster=enrolled.filter((a:any)=>s.classes.includes(a.class_name));return {session:{id:s.id,title:s.title,subject:s.subject,code:s.code,status:s.status,classes:s.classes,created:s.created_at,scale:s.data.scale,mode:s.mode||'graded',...sessionTiming(s.data),feedback:s.data.feedback},students,roster,sections:s.data.sections,questions:s.data.questions};
  }
  if(action==='journal'){
  const ss=await db(`kd_sessions?owner=eq.${u.id}&deleted_at=is.null&order=created_at&limit=200`),columns=[],rows=new Map();
  const roster=await db('kd_users?role=eq.student&blocked=eq.false&deleted_at=is.null&select=id,name,class_name');
- for(const s of ss){const aa=await db(`kd_attempts?session_id=eq.${s.id}&deleted_at=is.null&order=created_at&limit=1000`);if(s.status==='cancelled'&&!aa.some((a:any)=>a.done))continue;columns.push({id:s.id,title:s.title,subject:s.subject,classes:s.classes,date:s.created_at,status:s.status,scale:s.data.scale});for(const r of roster.filter((r:any)=>s.classes.includes(r.class_name)))if(!rows.has(r.id))rows.set(r.id,{id:r.id,name:r.name,className:r.class_name,verified:true,cells:{}});
+ for(const s of ss){if(s.mode==='diagnostic'||s.mode==='practice')continue;const aa=await db(`kd_attempts?session_id=eq.${s.id}&deleted_at=is.null&order=created_at&limit=1000`);if(s.status==='cancelled'&&!aa.some((a:any)=>a.done))continue;columns.push({id:s.id,title:s.title,subject:s.subject,classes:s.classes,date:s.created_at,status:s.status,scale:s.data.scale});for(const r of roster.filter((r:any)=>s.classes.includes(r.class_name)))if(!rows.has(r.id))rows.set(r.id,{id:r.id,name:r.name,className:r.class_name,verified:true,cells:{}});
  for(const a of aa){const key=a.user_id||'guest:'+a.class_name+':'+a.name;const row=rows.get(key)||{id:key,name:a.name,className:a.class_name,verified:!!a.user_id,cells:{}};const rr=a.done?report(s.data,a.data.questions,a.data.answers):null;const previous=row.cells[s.id];if(!previous||rr)row.cells[s.id]=rr?{attemptId:a.id,mark:rr.mark,level:rr.level,percent:rr.percent,status:'done'}:{attemptId:a.id,status:s.status==='cancelled'?'cancelled':s.status==='closed'?'missing':'active'};rows.set(key,row);}
  }
  for(const row of rows.values())for(const s of columns)if(s.classes.includes(row.className)&&!row.cells[s.id])row.cells[s.id]={status:s.status==='cancelled'?'cancelled':s.status==='closed'?'missing':'waiting'};
