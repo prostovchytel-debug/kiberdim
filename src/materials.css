@@ -73,18 +73,20 @@
 .kd-player-buttons svg{width:23px;height:23px;flex:none}
 .kd-drive-custom .kd-player-buttons select{width:54px;padding:0 3px;cursor:pointer;background:#ffffff12;text-align:center;color-scheme:dark}
 .kd-player-volume{display:flex;align-items:center;width:80px;min-width:0;flex:0 1 80px}
-.kd-drive-custom:fullscreen,.kd-drive-custom:-webkit-full-screen{position:relative;width:100%;height:100%;max-width:none;max-height:none;background:#000;border-radius:0;overflow:hidden;padding:0;display:block;isolation:isolate}
-.kd-drive-custom:fullscreen .kd-player-brand,.kd-drive-custom:-webkit-full-screen .kd-player-brand{display:none}
-.kd-drive-custom:fullscreen .kd-player-screen,.kd-drive-custom:-webkit-full-screen .kd-player-screen{position:absolute;inset:0;display:grid;place-items:center}
-.kd-drive-custom:fullscreen .kd-player-screen video,.kd-drive-custom:-webkit-full-screen .kd-player-screen video{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;aspect-ratio:auto}
-.kd-drive-custom:fullscreen .kd-player-controls,.kd-drive-custom:-webkit-full-screen .kd-player-controls{position:absolute;z-index:2;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.85));padding:12px max(12px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));transition:opacity .18s ease;gap:0}
+.kd-drive-custom:is(:fullscreen,:-webkit-full-screen){position:relative;width:100%;height:100%;max-width:none;max-height:none;background:#000;border-radius:0;overflow:hidden;padding:0;display:block;isolation:isolate}
+.kd-drive-custom:is(:fullscreen,:-webkit-full-screen) .kd-player-brand{display:none}
+.kd-drive-custom:is(:fullscreen,:-webkit-full-screen) .kd-player-screen{position:absolute;inset:0;display:grid;place-items:center}
+.kd-drive-custom:is(:fullscreen,:-webkit-full-screen) .kd-player-screen video{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;aspect-ratio:auto}
+.kd-drive-custom:is(:fullscreen,:-webkit-full-screen) .kd-player-controls{position:absolute;z-index:2;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.85));padding:12px max(12px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));transition:opacity .18s ease;gap:0}
 .kd-drive-custom.kd-controls-hidden .kd-player-controls{opacity:0;pointer-events:none}
 .kd-drive-custom.kd-controls-hidden:focus-within .kd-player-controls:has(:focus-visible){opacity:1;pointer-events:auto}
 @container (max-width:640px){.kd-player-volume{display:none!important}}
 @container (max-width:340px){.kd-drive-custom .kd-player-buttons button{width:36px}.kd-drive-custom .kd-player-buttons select{width:46px}.kd-player-buttons{gap:1px}.kd-player-controls{padding-inline:5px}.kd-player-brand{padding-inline:7px}}
 @media(max-width:600px),(pointer:coarse){.kd-player-volume{display:none!important}.kd-player-brand{font-size:.8rem}.kd-drive-custom .kd-player-buttons button{height:44px;min-height:44px}.kd-drive-custom .kd-player-buttons select{height:44px;min-height:44px}}
-@media(max-height:500px) and (orientation:landscape){.kd-drive-custom:fullscreen .kd-player-controls,.kd-drive-custom:-webkit-full-screen .kd-player-controls{padding-top:7px}.kd-drive-custom:fullscreen .kd-player-buttons button,.kd-drive-custom:fullscreen .kd-player-buttons select,.kd-drive-custom:-webkit-full-screen .kd-player-buttons button,.kd-drive-custom:-webkit-full-screen .kd-player-buttons select{height:36px;min-height:36px}}
+@media(max-height:500px) and (orientation:landscape){.kd-drive-custom:is(:fullscreen,:-webkit-full-screen) .kd-player-controls{padding-top:7px}.kd-drive-custom:is(:fullscreen,:-webkit-full-screen) .kd-player-buttons button,.kd-drive-custom:is(:fullscreen,:-webkit-full-screen) .kd-player-buttons select{height:36px;min-height:36px}}
 @media(prefers-reduced-motion:reduce){.kd-drive-custom .kd-player-controls{transition:none}}
 
 /* Drive playback launcher: no original iframe loads before choosing a player. */
 .kd-drive-start{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.kd-drive-start button{min-height:44px;white-space:normal}.kd-drive-start:has(button:not([hidden])){padding:4px 0}.kd-drive-start button[hidden]{display:none!important}.kd-drive-pilot:has(.kd-drive-custom:not([hidden])) .kd-drive-start{display:none}
+
+.kd-drive-status:empty{display:none}

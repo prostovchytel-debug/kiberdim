@@ -59,7 +59,7 @@ export function startDrivePilot(el){
  document.addEventListener('kd-video-disabled',onDisabled);
  const fail=()=>restore('Google Drive не надав сумісний прямий відеопотік. Повернули стандартний переглядач; відео не змінено.');
  const begin=()=>{const p=video.play();p?.catch(err=>{if(!active)return;if(err.name==='NotAllowedError')status.textContent='Натисніть «Відтворити», щоб почати перегляд.';else if(err.name!=='AbortError')fail();});};
- const nativeFull=()=>{if(typeof video.webkitEnterFullscreen==='function'){try{video.webkitEnterFullscreen();return;}catch{}}status.textContent='Повноекранний режим недоступний у цьому браузері.';};
+ const nativeFull=()=>{if(typeof video.webkitEnterFullscreen==='function'){try{video.controls=true;video.webkitEnterFullscreen();return;}catch{video.controls=false;}}status.textContent='Повноекранний режим недоступний у цьому браузері.';};
  const toggleFull=()=>{if(isFull()){exitFullscreen();return;}const enter=host.requestFullscreen||host.webkitRequestFullscreen;if(!enter){nativeFull();return;}try{Promise.resolve(enter.call(host)).catch(()=>{if(active)nativeFull();});}catch{nativeFull();}};
  const jump=delta=>{if(Number.isFinite(video.duration))video.currentTime=Math.min(video.duration,Math.max(0,video.currentTime+delta));};
  const togglePlay=()=>{if(video.paused)begin();else video.pause();};
@@ -67,6 +67,7 @@ export function startDrivePilot(el){
  video.addEventListener('loadedmetadata',()=>{if(!active)return;clearTimeout(timeout);status.textContent='';sync();},{signal});
  video.addEventListener('playing',()=>{if(active){clearTimeout(timeout);status.textContent='';}},{signal});
  video.addEventListener('error',fail,{signal});
+ video.addEventListener('webkitendfullscreen',()=>{video.controls=false;sync();showControls();},{signal});
  seek.addEventListener('input',()=>{if(!seek.disabled)video.currentTime=Number(seek.value);showControls();},{signal});
  volume.addEventListener('input',()=>{video.volume=Number(volume.value);video.muted=video.volume===0;showControls();},{signal});
  host.querySelector('select').addEventListener('change',e=>{video.playbackRate=Number(e.target.value);showControls();},{signal});
@@ -77,7 +78,7 @@ export function startDrivePilot(el){
  controls.addEventListener('focusout',showControls,{signal});
  screen.addEventListener('click',()=>{if(!isFull()||video.paused){togglePlay();showControls();}else if(host.classList.contains('kd-controls-hidden'))showControls();else{clearTimeout(hideTimer);host.classList.add('kd-controls-hidden');}},{signal});
  host.addEventListener('keydown',e=>{showControls();if(e.target!==host&&e.target!==video)return;if(e.key===' '||e.key==='k'){e.preventDefault();togglePlay();}else if(e.key==='ArrowLeft'){e.preventDefault();jump(-10);}else if(e.key==='ArrowRight'){e.preventDefault();jump(10);}else if(e.key.toLowerCase()==='f'){e.preventDefault();toggleFull();}},{signal});
- host.addEventListener('click',e=>{const button=e.target.closest('[data-control]');if(!button||!active)return;showControls();const action=button.dataset.control;if(action==='play')togglePlay();else if(action==='back'||action==='forward')jump(action==='back'?-10:10);else if(action==='mute'){if(video.volume===0)video.volume=1;video.muted=!video.muted;}else if(action==='restore')restore('Стандартний переглядач Google Drive.');else if(action==='fullscreen')toggleFull();},{signal});
+ host.addEventListener('click',e=>{const button=e.target.closest('[data-control]');if(!button||!active)return;showControls();const action=button.dataset.control;if(action==='play')togglePlay();else if(action==='back'||action==='forward')jump(action==='back'?-10:10);else if(action==='mute'){const wasSilent=video.muted||video.volume===0;if(wasSilent&&video.volume===0)video.volume=1;video.muted=!wasSilent;}else if(action==='restore')restore('Стандартний переглядач Google Drive.');else if(action==='fullscreen')toggleFull();},{signal});
  frame.hidden=true;frame.removeAttribute('src');el.hidden=true;if(original)original.hidden=true;host.hidden=false;
  if(typeof MutationObserver!=='undefined'){observer=new MutationObserver(()=>{if(!root.isConnected||!host.isConnected){if(isFull())exitFullscreen();dispose();}});observer.observe(document.body,{childList:true,subtree:true});}status.textContent='Перевіряємо прямий доступ до відеофайлу Google Drive…';
  timeout=setTimeout(()=>{if(active&&video.readyState<1){if(root.isConnected)fail();else dispose();}},15000);
