@@ -1,6 +1,6 @@
 import {readable,editable,validateMaterial} from './material-model.js';
 import {materialMetadata} from './material-metadata.js';
-const summary='id,owner,author_name,title,subject,grades,classes,section,topic,description,cover,keywords,visibility,allow_copy,skillIds,resultGroupIds,types,revision,created_at,updated_at,deleted_at';
+const summary='id,owner,author_name,title,subject,grades,classes,section,topic,description,cover,keywords,visibility,allow_copy,skillIds,resultGroupIds,types,revision,created_at,updated_at,deleted_at,moderation_blocked_at,moderation_reason';
 export function materialHandler({db,one,allRows,ids,teacher,admin,fail,limit,digest}){return async(b,u,ip)=>{
  const a=b.action,login=()=>{if(!u)fail('Увійдіть до кабінету.',401)},get=async()=>{const m=await one(`kd_materials?id=eq.${ids(b.id)}`);if(!m||!readable(m,u))fail('Матеріал недоступний.',404);return m;};
  if(a==='materials'){
