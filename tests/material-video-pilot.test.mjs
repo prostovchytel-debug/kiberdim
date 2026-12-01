@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {driveCandidate,drivePilotMarkup,mediaTime} from '../src/material-video-pilot.js';
+import {driveCandidate,drivePilotMarkup,mediaTime,playerControlsMarkup} from '../src/material-video-pilot.js';
 import {blockHTML} from '../src/material-players.js';
 import {esc} from '../src/material-model.js';
 const key='test_key_not_a_real_credential_123';
@@ -21,3 +21,5 @@ test('Drive preview remains default without deployment configuration; other sour
 test('time formatting handles long videos and unknown metadata',()=>{
  assert.equal(mediaTime(NaN),'00:00');assert.equal(mediaTime(62.7),'01:02');assert.equal(mediaTime(3662),'1:01:02');
 });
+
+test('compact controls retain all actions and accessible icon labels',()=>{const m=playerControlsMarkup();for(const a of ['play','back','forward','mute','fullscreen','restore'])assert.match(m,new RegExp('data-control="'+a+'"'));assert.match(m,/aria-label="Швидкість відтворення"/);assert.match(m,/aria-label="Позиція відтворення"/);assert.match(m,/aria-hidden="true"/);assert.doesNotMatch(m,/>На весь екран<|>Відтворити</);});
