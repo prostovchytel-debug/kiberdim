@@ -14,6 +14,7 @@ export function legalHandler({db,one,allRows,rpc,admin,fail,ids,limit}){
   if(a==='legalConfirm'){
    if(!u||u.must_change)fail('Увійдіть до кабінету.',403);
    if(!['acknowledge','accept'].includes(b.kind))fail('Невідомий тип підтвердження.');
+   if(b.kind==='accept'&&!['teacher','admin'].includes(u.role))fail('Прийняття умов через учнівський акаунт недоступне. Ознайомлення не замінює підтвердження представника.',403);
    await rpc('kd_legal_confirm',{p_user:u.id,p_version:ids(b.versionId),p_kind:b.kind});return {ok:true};
   }
   if(a==='legalMine'){
