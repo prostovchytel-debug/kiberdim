@@ -1,3 +1,4 @@
+import {legalHandler} from './legal-handler.js';
 import {testingMode,anonymousValue,diagnosticSummary} from './test-modes.js';
 import {sessionTiming,applyLaunchOptions,remainingTime,totalExpired,expireRemaining} from './session-timing.mjs';
 import {materialHandler} from './material-handler.js';
@@ -44,9 +45,11 @@ function modeReport(s:any,aa:any[]){
  return {session,students:[],roster:[],sections:[],questions:[],diagnostic:s.mode==='diagnostic'?diagnosticSummary(s,aa,report):null};
 }
 const handleMaterial=materialHandler({db,one,allRows,ids,teacher,admin,fail,limit,digest});
+const handleLegal=legalHandler({db,one,allRows,rpc,admin,fail,ids,limit});
 async function handle(b:any,u:any,ip:string,rawAuth:string){
  if(!b||typeof b!=='object'||Array.isArray(b))fail('Неправильний формат запиту.');
  const action=b.action;
+ if(typeof action==='string'&&action.startsWith('legal'))return handleLegal(b,u,ip);
  if(action==='health')return {ok:true,version:'2.4.0'};
  if(action==='login'){
  const login=text(b.login,80).toLowerCase(),p=String(b.password||'');if(!p||p.length>128)fail('Перевірте пароль.');if(!/^[a-z0-9_.@-]{3,80}$/.test(login))fail('Перевірте логін.');await limit('login-ip:'+ip,200);await limit('login:'+login+':'+ip,20);const user=await one('kd_users?login=eq.'+encodeURIComponent(login));if(!await verify(user,p)||user.blocked||user.deleted_at)fail('Неправильний логін чи пароль або доступ призупинено.',401);return issue(user);
@@ -62,6 +65,7 @@ async function handle(b:any,u:any,ip:string,rawAuth:string){
   admin(u);
   if(typeof b.enabled!=='boolean')fail('Некоректний стан відеоплеєра.');
   await db('kd_video_settings?id=eq.1','PATCH',{enabled:b.enabled,updated_at:new Date().toISOString()});
+  await db('kd_rights_events','POST',{actor:u.id,action:'video_changed',target:b.enabled?'enabled':'disabled'});
  }
  const row=await one('kd_video_settings?id=eq.1&select=enabled,updated_at');
  if(!row)fail('Налаштування відео недоступні.',503);
@@ -92,6 +96,7 @@ async function handle(b:any,u:any,ip:string,rawAuth:string){
  if(action==='oversightSession'){
   admin(u);const s=await one(`kd_sessions?id=eq.${ids(b.id)}&select=id,title,subject,owner,classes,status,mode,created_at,deleted_at,moderated_at,data`);
   if(!s)fail('Сеанс не знайдено.',404);
+  await db('kd_rights_events','POST',{actor:u.id,action:'journal_view',target:s.id});
   const rows=await allRows(`kd_attempts?session_id=eq.${s.id}&select=id,name,class_name,done,data,deleted_at,created_at,finished_at,teacher_comment,comment_visible&order=created_at,id`);
   if(s.mode!=='graded'&&s.mode)return modeReport(s,rows);
   return {session:{id:s.id,title:s.title,subject:s.subject,classes:s.classes,status:s.status,scale:s.data.scale,deleted_at:s.deleted_at,moderated_at:s.moderated_at},

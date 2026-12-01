@@ -1,5 +1,5 @@
 // The shell supplies role-filtered routes. This module controls presentation only.
-export const hiveColors={home:'blue',tests:'violet',live:'teal',journal:'orange',users:'green',catalog:'gold',materials:'sky',simulators:'pink',settings:'slate',chart:'violet'};
+export const hiveColors={home:'blue',tests:'violet',live:'teal',journal:'orange',users:'green',catalog:'gold',materials:'sky',simulators:'pink',settings:'slate',rights:'green',chart:'violet'};
 let collapsed=false,opened=false,root=null,focusBefore=null;
 try{collapsed=localStorage.getItem('kd-hive-collapsed')==='1'}catch{}
 const mobile=typeof window!=='undefined'?window.matchMedia('(max-width: 850px)'):null;

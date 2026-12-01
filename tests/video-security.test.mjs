@@ -18,7 +18,7 @@ test('status never equates a configured key with a verified Google API connectio
 });
 test('UI and backend restrict changing settings to administrators and keep fallback',()=>{
  const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
- assert.match(read('../src/app.js'),/S\.user\.role==='admin'&&!S\.user\.must_change\?securityMarkup/);
+ assert.match(read('../src/app.js'),/S\.view==='rights'&&S\.user\?\.role==='admin'&&!S\.user\.must_change/);assert.match(read('../src/rights-center.js'),/mountSecurity\(api,toast\)/);
  assert.match(read('../supabase/functions/quiz/index.ts'),/if\(action==='videoSettingsUpdate'\)\{\s*admin\(u\);/);
  assert.match(read('../src/material-video-pilot.js'),/addEventListener\('kd-video-disabled',onDisabled\)/);
  assert.match(read('../src/materials.js'),/await refreshVideoPolicy\(api\);if\(el\.isConnected&&videoEnabled\(\)\)/);
