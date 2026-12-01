@@ -25,7 +25,7 @@ export function materialHandler({db,one,allRows,ids,teacher,admin,fail,limit,dig
  if(a==='materialFavorite'){login();await get();if(b.selected)await db('kd_material_favorites?on_conflict=user_id,material_id','POST',{user_id:u.id,material_id:b.id},{Prefer:'resolution=ignore-duplicates,return=representation'});else await db(`kd_material_favorites?user_id=eq.${u.id}&material_id=eq.${b.id}`,'DELETE');return {ok:true};}
  if(a==='materialView'){const m=await get();await limit('material-view:'+ip,200);await db('kd_material_views?on_conflict=material_id,viewer,day','POST',{material_id:m.id,viewer:await digest('material:'+m.id+':'+(u?.id||ip)),day:new Date().toISOString().slice(0,10)},{Prefer:'resolution=ignore-duplicates,return=representation'});return {ok:true};}
  if(a==='materialReport'){login();await get();await limit('material-report:'+u.id,10);const reason=String(b.reason||'').trim();if(reason.length<5||reason.length>2000)fail('Опишіть причину (5–2000 символів).');await db('kd_material_reports','POST',{material_id:b.id,user_id:u.id,reason});return {ok:true};}
- if(a==='materialMergeTopics'){admin(u);const from=ids(b.from),to=ids(b.to);if(from===to)fail('Оберіть дві різні теми.');await db('rpc/kd_merge_material_topics','POST',{p_from:from,p_to:to});return {ok:true};}
+ if(a==='materialMergeTopics'){admin(u);fail('Масове редагування тем вимкнено: змінювати матеріали можуть лише їх автори.',403);}
  if(a==='materialReports'){admin(u);return {reports:await allRows('kd_material_reports?resolved=eq.false&order=created_at.desc,id')};}
  if(a==='materialResolve'){admin(u);await db(`kd_material_reports?id=eq.${ids(b.id)}`,'PATCH',{resolved:true});return {ok:true};}
  fail('Невідома дія бібліотеки.',400);
