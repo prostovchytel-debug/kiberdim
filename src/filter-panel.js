@@ -46,7 +46,7 @@ function positionPopup(){
  popup.style.top=up?Math.max(10,r.top-popup.offsetHeight-7)+'px':Math.min(vh-popup.offsetHeight-10,r.bottom+7)+'px';
 }
 function restoreFocus(panelKey,key){
- queueMicrotask(()=>{for(const panel of document.querySelectorAll('[data-kd-filter-panel]'))if(panel.dataset.kdFilterPanel===panelKey){const rec=records.get(panel);const item=rec?.items.find(x=>keyOf(x.el)===key);if(item?.trigger)item.trigger.focus({preventScroll:true});}});
+ queueMicrotask(()=>{for(const panel of document.querySelectorAll('[data-kd-filter-panel]'))if(panel.dataset.kdFilterPanel===panelKey){const rec=records.get(panel)||mount(panel);const item=rec?.items.find(x=>keyOf(x.el)===key);if(item?.trigger)item.trigger.focus({preventScroll:true});}});
 }
 function choose(item,value){
  const {el,panel}=item,key=keyOf(el),panelKey=panel.dataset.kdFilterPanel;closePopup();
@@ -70,7 +70,7 @@ function openPopup(item){
 }
 function activeValue(item){return item.el.value&&(!item.el.matches('select')||[...item.el.options].some(o=>o.value===''));}
 function sync(rec){
- const chips=[];for(const item of rec.items){const {el,trigger,wrap}=item;if(trigger){const text=el.value?selectedText(el):item.all;const value=trigger.querySelector('.kd-filter-value');if(value.textContent!==text)value.textContent=text;trigger.setAttribute('aria-label',item.label+': '+text);trigger.disabled=el.disabled;wrap.classList.toggle('is-active',Boolean(activeValue(item)));}if(activeValue(item))chips.push({item,text:item.label==='Пошук'?el.value:selectedText(el)});}
+ const chips=[];for(const item of rec.items){const {el,trigger,wrap}=item;if(trigger){const text=el.value?selectedText(el):item.all;const value=trigger.querySelector('.kd-filter-value');if(value.textContent!==text)value.textContent=text;trigger.setAttribute('aria-label',item.label+': '+text);trigger.disabled=el.disabled;wrap.classList.toggle('is-active',Boolean(activeValue(item)));}wrap.classList.toggle('is-active',Boolean(activeValue(item)));if(activeValue(item))chips.push({item,text:item.label==='Пошук'?el.value:selectedText(el)});}
  const signature=JSON.stringify(chips.map(c=>[keyOf(c.item.el),c.text]));if(rec.signature===signature)return;rec.signature=signature;rec.chips.replaceChildren();for(const {item,text} of chips){const b=btn('kd-filter-chip','');b.textContent=text;b.insertAdjacentHTML('beforeend',svg('close'));b.setAttribute('aria-label','Прибрати фільтр '+item.label+': '+text);b.addEventListener('click',()=>{if(item.el.matches('select'))choose(item,'');else{item.el.value='';item.el.dispatchEvent(new Event('input',{bubbles:true}));item.el.focus();}});rec.chips.append(b);}rec.chips.hidden=!chips.length;rec.count.textContent=chips.length?' · '+chips.length+' активних':'';rec.reset.disabled=!chips.length&&!rec.panel.dataset.kdResetAction;
 }
 function mount(panel){
