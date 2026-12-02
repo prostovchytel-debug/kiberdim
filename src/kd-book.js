@@ -4,6 +4,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const icon={cover:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18M12 8h4M12 12h4"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',warm:'<path d="M12 3C7 9 5 12 5 15a7 7 0 0 0 14 0c0-3-2-6-7-12Z"/>',moon:'<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>',book:'<path d="M12 5C8 2 4 3 2 4v15c4-2 7-1 10 1 3-2 6-3 10-1V4c-3-1-6-2-10 1v15"/>',left:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',full:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5h5v-5"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>',bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',minus:'<path d="M5 12h14"/>',plus:'<path d="M5 12h14M12 5v14"/>'};
 const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon[k]+'</svg>';
 const btn=(a,k,label)=>'<button type="button" data-book-action="'+a+'" title="'+label+'" aria-label="'+label+'">'+svg(k)+'</button>';
+export function bookSwitchLabel(original){return original?'Повернутися до KD Book':'Звичайний переглядач';}
 let libPromise;
 function pdfLibrary(){if(!libPromise)libPromise=import('../vendor/pdfjs/pdf.mjs').then(lib=>{lib.GlobalWorkerOptions.workerSrc=new URL('../vendor/pdfjs/pdf.worker.mjs',import.meta.url).href;return lib;}).catch(e=>{libPromise=null;throw e;});return libPromise;}
 export function bookMarkup(b,source,drive){
@@ -23,7 +24,7 @@ export function bookReaderMarkup(){
 
 function createBook(host,scope){
  const controller=new AbortController(),signal=controller.signal,reader=host.querySelector('.kd-book-reader'),fallback=host.querySelector('.kd-book-original'),status=host.querySelector('.kd-book-status'),originalButton=host.querySelector('[data-book-action=original]');
- let alive=true,started=false,doc=null,task=null,loadTimer,observer,resize,version=0,thumbVersion=0,searchVersion=0,renderTasks=[],thumbTasks=[],page=1,pages=[],mode='auto',cover=false,zoom=1,theme='light',bookmarks=new Set(),panel='',lastWidth=0,lastHeight=0,resizeTimer,thumbObserver;
+ let alive=true,started=false,view='book',loadGeneration=0,readerController=null,doc=null,task=null,loadTimer,observer,resize,version=0,thumbVersion=0,searchVersion=0,renderTasks=[],thumbTasks=[],page=1,pages=[],mode='auto',cover=false,zoom=1,theme='light',bookmarks=new Set(),panel='',lastWidth=0,lastHeight=0,resizeTimer,thumbObserver;
  const key='kd-book:'+scope+':'+host.dataset.bookId;
  let store;try{store=scope?localStorage:sessionStorage;}catch{}
  try{const s=JSON.parse(store?.getItem(key)||'null');if(s){page=Math.max(1,Number(s.page)||1);cover=!!s.cover;mode=['auto','single','scroll'].includes(s.mode)?s.mode:'auto';theme=['light','warm','dark'].includes(s.theme)?s.theme:'light';bookmarks=new Set((s.bookmarks||[]).filter(Number.isInteger));}}catch{}
@@ -31,13 +32,26 @@ function createBook(host,scope){
  const msg=t=>{status.hidden=!t;status.querySelector('span').textContent=t;};
  const cancel=()=>{for(const r of renderTasks)try{r.cancel();}catch{}renderTasks=[];};
  const cancelThumbs=()=>{thumbObserver?.disconnect();thumbObserver=null;thumbVersion++;for(const r of thumbTasks)try{r.cancel();}catch{}thumbTasks=[];};
- function release(){clearTimeout(loadTimer);clearTimeout(resizeTimer);observer?.disconnect();resize?.disconnect();version++;searchVersion++;cancel();cancelThumbs();const pending=task;task=null;doc=null;if(pending)Promise.resolve(pending.destroy()).catch(()=>{});}
+ function release(){loadGeneration++;started=false;readerController?.abort();readerController=null;clearTimeout(loadTimer);clearTimeout(resizeTimer);observer?.disconnect();resize?.disconnect();version++;searchVersion++;cancel();cancelThumbs();const pending=task;task=null;doc=null;if(pending)Promise.resolve(pending.destroy()).catch(()=>{});}
  function dispose(){if(!alive)return;alive=false;controller.abort();release();if(document.fullscreenElement===host)document.exitFullscreen?.().catch(()=>{});}
+ function paintSwitch(){
+  const original=view==='original';
+  originalButton.dataset.bookAction=original?'return-book':'original';
+  originalButton.classList.toggle('kd-book-return',original);
+  originalButton.innerHTML=(original?svg('book'):'')+'<span>'+bookSwitchLabel(original)+'</span>';
+  originalButton.title=original?'Відкрити KD Book без перезавантаження сторінки':'Відкрити звичайний переглядач PDF';
+ }
  function showOriginal(reason='Стандартний переглядач.'){
-  if(!alive)return;release();reader.hidden=true;reader.replaceChildren();fallback.hidden=false;originalButton.hidden=true;msg(reason);
+  if(!alive||view==='original')return;save();release();view='original';reader.hidden=true;reader.replaceChildren();fallback.hidden=false;paintSwitch();msg(reason);
   host.classList.remove('kd-book-expanded');if(document.fullscreenElement===host)document.exitFullscreen?.().catch(()=>{});
   if(!fallback.childElementCount&&host.dataset.bookFallback){const tools=document.createElement('div');tools.className='kd-book-fallback-tools';tools.innerHTML='<span>Розмір вікна:</span><button type="button" data-book-action="fallback-portrait">Книжкова</button><button type="button" data-book-action="fallback-landscape">Альбомна</button><button type="button" data-book-action="fallback-wide" aria-pressed="true">На всю ширину</button>';fallback.dataset.layout='wide';fallback.append(tools);const iframe=document.createElement('iframe');iframe.title=host.dataset.bookTitle;iframe.referrerPolicy='no-referrer';iframe.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation allow-popups');iframe.allowFullscreen=true;const url=new URL(host.dataset.bookFallback);if(/\.pdf$/i.test(url.pathname))url.hash='view=Fit';iframe.src=url.href;fallback.append(iframe);}
   if(!fallback.childElementCount)msg('Власний переглядач недоступний. Відкрийте оригінал за посиланням нижче.');
+ }
+ function returnBook(){
+  if(!alive||view!=='original')return;
+  // Remove the external iframe before restarting; retain page, zoom, theme and bookmarks.
+  view='book';fallback.hidden=true;fallback.replaceChildren();paintSwitch();
+  reader.hidden=true;msg('Повертаємося до KD Book…');void start();
  }
  function paintPreferences(){
   host.dataset.theme=theme;
@@ -46,17 +60,19 @@ function createBook(host,scope){
   coverButton.setAttribute('aria-pressed',String(cover));themeButton.innerHTML=svg(symbol)+'<span>'+label+'</span>';themeButton.setAttribute('aria-label','Тло: '+label+'. Змінити тему читання');themeButton.title='Тло: '+label+'. Натисніть для зміни';
  }
  function setup(){
+ readerController?.abort();readerController=new AbortController();const readerSignal=readerController.signal;
+ panel='';lastWidth=0;lastHeight=0;
  reader.innerHTML=bookReaderMarkup();
  reader.querySelector('[data-book-mode]').value=mode;paintPreferences();
  reader.hidden=false;msg('');
  const stage=reader.querySelector('.kd-book-stage');
  resize=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(w===lastWidth&&h===lastHeight)return;lastWidth=w;lastHeight=h;clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>void draw(),100);});resize.observe(stage);
- stage.addEventListener('keydown',e=>{if(e.target!==stage)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1);}}, {signal});
+ stage.addEventListener('keydown',e=>{if(e.target!==stage)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1);}}, {signal:readerSignal});
  let touch=null;
- stage.addEventListener('touchstart',e=>{if(e.touches.length===1)touch={x:e.touches[0].clientX,y:e.touches[0].clientY};else touch=null;},{passive:true,signal});
- stage.addEventListener('touchend',e=>{if(!touch||zoom>1||mode==='scroll')return;const t=e.changedTouches[0],dx=t.clientX-touch.x,dy=t.clientY-touch.y;touch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)move(dx<0?1:-1);},{passive:true,signal});
- reader.addEventListener('change',e=>{if(e.target.matches('[data-book-mode]')){mode=e.target.value;zoom=1;}else if(e.target.matches('.kd-book-page input')){go(Number(e.target.value));return;}else return;save();void draw();},{signal});
- reader.addEventListener('submit',e=>{if(!e.target.matches('.kd-book-search-form'))return;e.preventDefault();void search(e.target.elements.query.value);},{signal});
+ stage.addEventListener('touchstart',e=>{if(e.touches.length===1)touch={x:e.touches[0].clientX,y:e.touches[0].clientY};else touch=null;},{passive:true,signal:readerSignal});
+ stage.addEventListener('touchend',e=>{if(!touch||zoom>1||mode==='scroll')return;const t=e.changedTouches[0],dx=t.clientX-touch.x,dy=t.clientY-touch.y;touch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)move(dx<0?1:-1);},{passive:true,signal:readerSignal});
+ reader.addEventListener('change',e=>{if(e.target.matches('[data-book-mode]')){mode=e.target.value;zoom=1;}else if(e.target.matches('.kd-book-page input')){go(Number(e.target.value));return;}else return;save();void draw();},{signal:readerSignal});
+ reader.addEventListener('submit',e=>{if(!e.target.matches('.kd-book-search-form'))return;e.preventDefault();void search(e.target.elements.query.value);},{signal:readerSignal});
  void draw();
  }
  function groups(){const s=reader.querySelector('.kd-book-stage');return bookSpreads(pages,{double:bookDouble(s.clientWidth,s.clientHeight,mode),cover});}
@@ -95,12 +111,25 @@ function createBook(host,scope){
  async function search(q){const query=q.trim().toLocaleLowerCase('uk');if(!query||!doc)return;const token=++searchVersion,p=reader.querySelector('.kd-book-panel'),out=p.querySelector('.kd-book-search-results'),label=p.querySelector('.kd-book-search-status');out.replaceChildren();let found=0;
  try{for(let n=1;n<=doc.numPages;n++){if(!alive||token!==searchVersion||!doc)return;label.textContent='Пошук: '+n+' / '+doc.numPages;const pdfPage=await doc.getPage(n),text=await pdfPage.getTextContent();if(token!==searchVersion)return;const full=text.items.map(x=>x.str||'').join(' '),i=full.toLocaleLowerCase('uk').indexOf(query);if(i>=0){found++;const b=document.createElement('button');b.type='button';b.dataset.bookJump=n;b.textContent='Сторінка '+n+' · '+full.slice(Math.max(0,i-35),i+query.length+65);out.append(b);if(found>=100)break;}}label.textContent=found?'Знайдено сторінок: '+found:'Нічого не знайдено. Скановані сторінки без текстового шару не підтримують пошук.';}catch{if(token===searchVersion)label.textContent='Пошук недоступний.';}
  }
- host.addEventListener('click',e=>{const jump=e.target.closest('[data-book-jump]');if(jump){go(Number(jump.dataset.bookJump));return;}const b=e.target.closest('[data-book-action]');if(!b)return;const a=b.dataset.bookAction;if(a==='original'){showOriginal();return;}if(a.startsWith('fallback-')){fallback.dataset.layout=a.slice(9);for(const item of fallback.querySelectorAll('[data-book-action]'))item.setAttribute('aria-pressed',String(item===b));return;}if(!doc)return;if(a==='cover'){cover=!cover;paintPreferences();save();void draw();}else if(a==='theme'){theme=({light:'warm',warm:'dark',dark:'light'})[theme];paintPreferences();save();}else if(a==='prev'||a==='next')move(a==='prev'?-1:1);else if(a==='minus'||a==='plus'||a==='fit'){zoom=a==='fit'?1:Math.min(2.5,Math.max(.6,zoom+(a==='plus'?.2:-.2)));void draw();}else if(a==='thumbs'||a==='search')openPanel(a);else if(a==='bookmark'){if(bookmarks.has(page))bookmarks.delete(page);else bookmarks.add(page);save();b.setAttribute('aria-pressed',String(bookmarks.has(page)));if(panel==='thumbs'){panel='';openPanel('thumbs');}}else if(a==='fullscreen'){if(document.fullscreenElement===host)document.exitFullscreen?.().catch(()=>{});else if(host.requestFullscreen)host.requestFullscreen().catch(()=>{host.classList.toggle('kd-book-expanded');});else host.classList.toggle('kd-book-expanded');}},{signal});
- async function start(){if(started||!alive)return;started=true;observer?.disconnect();if(!host.dataset.bookUrl){showOriginal('Це джерело не надає прямого доступу до PDF.');return;}loadTimer=setTimeout(()=>{if(alive&&!doc)showOriginal('Не вдалося завантажити PDF. Відкрито стандартний переглядач.');},25000);
- try{const lib=await pdfLibrary();if(!alive||!originalButton.isConnected||originalButton.hidden)return;task=lib.getDocument({url:host.dataset.bookUrl,withCredentials:false,isEvalSupported:false,enableXfa:false,cMapUrl:new URL('../vendor/pdfjs/cmaps/',import.meta.url).href,cMapPacked:true,standardFontDataUrl:new URL('../vendor/pdfjs/standard_fonts/',import.meta.url).href,wasmUrl:new URL('../vendor/pdfjs/wasm/',import.meta.url).href});const loaded=await task.promise;if(!alive||originalButton.hidden)return;doc=loaded;clearTimeout(loadTimer);if(doc.numPages>1500){showOriginal('Документ завеликий для книжкового режиму.');return;}
- for(let n=1;n<=doc.numPages;n++){if(!alive||!doc)return;const p=await doc.getPage(n),v=p.getViewport({scale:1});pages.push({width:v.width,height:v.height});if(n%20===0)msg('Визначаємо формат сторінок: '+n+' / '+doc.numPages);}
- page=Math.max(1,Math.min(doc.numPages,page));setup();
- }catch{if(alive&&!originalButton.hidden)showOriginal('PDF недоступний для власного плеєра. Використовується стандартний переглядач.');}}
+ host.addEventListener('click',e=>{const jump=e.target.closest('[data-book-jump]');if(jump){go(Number(jump.dataset.bookJump));return;}const b=e.target.closest('[data-book-action]');if(!b)return;const a=b.dataset.bookAction;if(a==='original'){showOriginal();return;}if(a==='return-book'){returnBook();return;}if(a.startsWith('fallback-')){fallback.dataset.layout=a.slice(9);for(const item of fallback.querySelectorAll('[data-book-action]'))item.setAttribute('aria-pressed',String(item===b));return;}if(!doc)return;if(a==='cover'){cover=!cover;paintPreferences();save();void draw();}else if(a==='theme'){theme=({light:'warm',warm:'dark',dark:'light'})[theme];paintPreferences();save();}else if(a==='prev'||a==='next')move(a==='prev'?-1:1);else if(a==='minus'||a==='plus'||a==='fit'){zoom=a==='fit'?1:Math.min(2.5,Math.max(.6,zoom+(a==='plus'?.2:-.2)));void draw();}else if(a==='thumbs'||a==='search')openPanel(a);else if(a==='bookmark'){if(bookmarks.has(page))bookmarks.delete(page);else bookmarks.add(page);save();b.setAttribute('aria-pressed',String(bookmarks.has(page)));if(panel==='thumbs'){panel='';openPanel('thumbs');}}else if(a==='fullscreen'){if(document.fullscreenElement===host)document.exitFullscreen?.().catch(()=>{});else if(host.requestFullscreen)host.requestFullscreen().catch(()=>{host.classList.toggle('kd-book-expanded');});else host.classList.toggle('kd-book-expanded');}},{signal});
+ async function start(){
+  if(started||!alive||view!=='book')return;
+  started=true;const generation=++loadGeneration;const current=()=>alive&&view==='book'&&generation===loadGeneration;
+  observer?.disconnect();pages=[];msg('Готуємо цифрову книгу…');
+  if(!host.dataset.bookUrl){showOriginal('Це джерело не надає прямого доступу до PDF.');return;}
+  loadTimer=setTimeout(()=>{if(current()&&!doc)showOriginal('Не вдалося завантажити PDF. Відкрито стандартний переглядач.');},25000);
+  try{
+   const lib=await pdfLibrary();if(!current()||!originalButton.isConnected)return;
+   task=lib.getDocument({url:host.dataset.bookUrl,withCredentials:false,isEvalSupported:false,enableXfa:false,cMapUrl:new URL('../vendor/pdfjs/cmaps/',import.meta.url).href,cMapPacked:true,standardFontDataUrl:new URL('../vendor/pdfjs/standard_fonts/',import.meta.url).href,wasmUrl:new URL('../vendor/pdfjs/wasm/',import.meta.url).href});
+   const loaded=await task.promise;if(!current())return;doc=loaded;clearTimeout(loadTimer);
+   if(doc.numPages>1500){showOriginal('Документ завеликий для книжкового режиму.');return;}
+   for(let n=1;n<=loaded.numPages;n++){
+    if(!current())return;const p=await loaded.getPage(n);if(!current())return;
+    const v=p.getViewport({scale:1});pages.push({width:v.width,height:v.height});if(n%20===0)msg('Визначаємо формат сторінок: '+n+' / '+loaded.numPages);
+   }
+   if(!current())return;page=Math.max(1,Math.min(loaded.numPages,page));setup();
+  }catch{if(current())showOriginal('PDF недоступний для KD Book. Можна повторити спробу або читати у звичайному переглядачі.');}
+ }
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&host.classList.contains('kd-book-expanded'))host.classList.remove('kd-book-expanded');},{signal});
  if('IntersectionObserver' in window){observer=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting))void start();},{rootMargin:'200px'});observer.observe(host);}else void start();
  return dispose;

@@ -88,3 +88,10 @@
  .kd-book:fullscreen .kd-book-zoom,.kd-book.kd-book-expanded .kd-book-zoom{grid-row:1;grid-column:3}
  .kd-book:fullscreen .kd-book-caption,.kd-book.kd-book-expanded .kd-book-caption{display:none}
 }
+
+/* Bidirectional reader switch: always visible in the header, including fallback. */
+.kd-book .kd-book-header button[data-book-action]{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:65%;white-space:normal;line-height:1.25}
+.kd-book .kd-book-header button.kd-book-return{background:#fff0c8;border-color:#e4bf62;color:#684807;font-weight:750}
+.kd-book .kd-book-header button.kd-book-return svg{width:17px;height:17px;flex:none}
+.kd-book .kd-book-header button.kd-book-return:hover{background:#ffe29b}
+@media(max-width:600px){.kd-book .kd-book-header button[data-book-action]{min-height:40px;font-size:.72rem}}
