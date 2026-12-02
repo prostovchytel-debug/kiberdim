@@ -175,3 +175,30 @@
  .kd-book .kd-book-header>.kd-book-fallback-tools button{padding:5px 6px;font-size:.7rem}
  .kd-book[data-viewer=original] .kd-book-header>button.kd-book-return{white-space:normal;max-width:100%}
 }
+
+/* External PDF viewers manage zoom inside their own iframe. Give them room to pan. */
+.kd-book .kd-book-original[data-layout=portrait] iframe{
+ width:min(100%,max(calc(var(--fallback-height) * .7071 + 40px),min(820px,100%),65%));
+}
+.kd-book .kd-book-original[data-layout=landscape] iframe{
+ width:min(100%,max(calc(var(--fallback-height) * 1.4142),80%));
+}
+.kd-book .kd-book-header>.kd-book-fallback-tools .kd-book-fallback-icon{
+ display:inline-flex;align-items:center;justify-content:center;min-width:36px;padding:5px 7px;font-size:1.15rem;
+}
+.kd-book:fullscreen[data-viewer=original]>.kd-book-original,
+.kd-book.kd-book-expanded[data-viewer=original]>.kd-book-original{
+ flex:1 1 0;min-height:0;width:100%;align-items:stretch;
+}
+.kd-book:fullscreen[data-viewer=original]>.kd-book-original iframe,
+.kd-book.kd-book-expanded[data-viewer=original]>.kd-book-original iframe{
+ width:100%;height:100%;min-height:0;flex:1 1 auto;
+}
+@container(max-width:900px){
+ .kd-book[data-viewer=original] .kd-book-header{grid-template-columns:minmax(0,1fr) auto}
+ .kd-book[data-viewer=original] .kd-book-header>.kd-book-fallback-tools{grid-column:1/-1;grid-row:2;width:100%;justify-self:center}
+ .kd-book[data-viewer=original] .kd-book-header>button.kd-book-return{grid-column:2}
+}
+@container(max-width:820px){
+ .kd-book .kd-book-original[data-layout] iframe{width:100%}
+}

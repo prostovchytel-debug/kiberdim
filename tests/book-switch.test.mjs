@@ -33,3 +33,17 @@ test('standard viewer places layout options in header, not inside the document',
  assert.match(css,/\.kd-book \.kd-book-original iframe\{[^}]*height:var\(--fallback-height\)/);
  assert.match(css,/\.kd-book \.kd-book-header>\.kd-book-fallback-tools\{grid-column:2;grid-row:1/);
 });
+
+test('external viewer offers full screen and explicit reopen for resetting zoom',()=>{
+ const h=bookMarkup({id:'a',title:'PDF'},{url:'https://example.org/a.pdf'},null);
+ assert.match(h,/data-book-action="fallback-fullscreen"/);
+ assert.match(h,/data-book-action="fallback-reset"/);
+ const s=readFileSync(new URL('../src/kd-book.js',import.meta.url),'utf8');
+ assert.match(s,/function toggleFallbackFullscreen/);
+ assert.match(s,/function resetFallback/);
+ assert.match(s,/frame\.src=frame\.src/);
+ assert.match(s,/Поточна сторінка звичайного переглядача може не зберегтися/);
+ const css=readFileSync(new URL('../src/kd-book.css',import.meta.url),'utf8');
+ assert.match(css,/\.kd-book:fullscreen\[data-viewer=original\]>\.kd-book-original iframe/);
+ assert.match(css,/@container\(max-width:820px\)\{\s*\.kd-book \.kd-book-original\[data-layout\] iframe\{width:100%\}/);
+});
