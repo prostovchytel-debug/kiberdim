@@ -19,6 +19,7 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci
+      - run: npm install --no-save --package-lock=false --omit=optional --ignore-scripts pdfjs-dist@6.5.438
       - run: npm test
       - run: npm run build
         env:

@@ -32,3 +32,9 @@ await cp('node_modules/quill/dist/quill.snow.css','dist/vendor/quill.snow.css');
 await cp('node_modules/quill/LICENSE','dist/vendor/LICENSE.quill');
 await cp('node_modules/katex/dist','dist/vendor/katex',{recursive:true});
 await cp('node_modules/katex/LICENSE','dist/vendor/LICENSE.katex');
+
+// PDF.js browser distribution (pinned in the Pages workflow; no runtime CDN).
+await mkdir('dist/vendor/pdfjs',{recursive:true});
+for(const f of ['pdf.mjs','pdf.worker.mjs'])await cp('node_modules/pdfjs-dist/legacy/build/'+f,'dist/vendor/pdfjs/'+f);
+for(const d of ['cmaps','standard_fonts','wasm'])await cp('node_modules/pdfjs-dist/'+d,'dist/vendor/pdfjs/'+d,{recursive:true});
+await cp('node_modules/pdfjs-dist/LICENSE','dist/vendor/pdfjs/LICENSE');
