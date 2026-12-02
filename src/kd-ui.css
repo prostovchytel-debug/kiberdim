@@ -265,3 +265,56 @@ button.kd-confirm-accept{background:var(--kd-primary);color:white;border:1px sol
 button.kd-confirm-accept.is-danger{background:var(--kd-danger-bg);color:var(--kd-danger-ink);border-color:var(--kd-danger-border)}
 .kd-confirm-actions button:focus-visible{outline:2px solid var(--kd-focus);outline-offset:3px}
 @media(max-width:600px){#notice.kd-ui-notice[popover]{bottom:max(12px,env(safe-area-inset-bottom))}.kd-save-state{padding:7px 8px}.kd-confirm-dialog{padding:16px!important}}
+
+/* KD teacher result tables — shared journal and live views */
+.kd-result-table{display:grid;gap:10px;min-width:0}
+.kd-result-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 8px}
+.kd-result-stats>div{display:grid;gap:5px;padding:12px 14px;border-radius:13px;min-width:0}
+.kd-rs-blue{background:var(--kd-blue-bg);color:var(--kd-blue-ink)}
+.kd-rs-violet{background:var(--kd-violet-bg);color:var(--kd-violet-ink)}
+.kd-rs-mint{background:var(--kd-mint-bg);color:var(--kd-mint-ink)}
+.kd-result-stats b{font-size:1.5rem;line-height:1.15;font-variant-numeric:tabular-nums}
+.kd-result-stats span{font-size:.78rem;line-height:1.35}
+.kd-result-tools{display:grid;grid-template-columns:minmax(145px,1.5fr) minmax(110px,1fr) minmax(125px,1fr) auto;gap:8px;align-items:end}
+.kd-result-tools label{display:grid;gap:4px;font-size:.75rem;font-weight:700;color:#465a79;min-width:0}
+.kd-result-tools :is(input[type=search],select){width:100%;min-width:0;min-height:40px;border:1px solid var(--kd-line);border-radius:10px;background:#f8faff;padding:8px;font-size:.83rem}
+.kd-result-tools .kd-result-density{display:flex;align-items:center;gap:5px;min-height:40px;white-space:nowrap}
+.kd-result-density input,.kd-result-select-cell input{accent-color:var(--kd-primary);width:18px;height:18px;flex:none;margin:0}
+.kd-result-selection{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kd-result-selection>span{flex:1;color:var(--kd-muted);font-size:.78rem}
+.kd-result-selection button{min-height:35px;padding:6px 9px;font-size:.76rem}
+.kd-result-selection .kd-result-export{background:var(--kd-mint-bg);color:var(--kd-mint-ink);border-color:var(--kd-mint-border)}
+.kd-result-selection button:disabled{opacity:.5;cursor:default}
+.kd-result-scroll{max-height:min(65vh,620px);overflow:auto;overscroll-behavior:contain;border:1px solid #e4eaf3;border-radius:12px}
+.kd-result-scroll table{width:100%;border-collapse:separate;border-spacing:0}
+.kd-result-scroll thead th{position:sticky;top:0;z-index:2;background:#f2f6fc;color:#465a79}
+.kd-result-scroll th button[data-result-sort]{display:inline-flex;align-items:center;gap:4px;padding:4px 0;background:transparent;border:0;box-shadow:none;color:inherit;font-size:inherit;text-align:left;white-space:nowrap}
+.kd-result-scroll th[aria-sort=ascending],.kd-result-scroll th[aria-sort=descending]{color:var(--kd-primary)}
+.kd-result-scroll td{padding:10px 9px;border-bottom:1px solid #edf1f6}
+.kd-result-scroll tr:nth-child(even) td{background:#fafbfe}
+.kd-result-scroll tr:has(input[data-result-select]:checked) td{background:#edf2ff}
+.kd-result-scroll tr[hidden],.kd-result-selection button[hidden]{display:none!important}
+.kd-result-select-cell{width:36px;text-align:center;vertical-align:middle}
+.kd-result-meter{display:grid;gap:5px;min-width:76px;max-width:180px;font-size:.79rem;font-weight:700;color:#465a79}
+.kd-result-track{height:6px;border-radius:999px;overflow:hidden;background:#e7ecf3}
+.kd-result-track i{display:block;height:100%;border-radius:999px;background:#42927c}
+.kd-result-meter.medium .kd-result-track i{background:#c49b3b}
+.kd-result-meter.low .kd-result-track i{background:#c77769}
+.kd-result-na{color:var(--kd-muted)}
+.kd-result-scroll .journal-mark{min-width:32px;height:32px;border-radius:9px;font-size:.94rem}
+.kd-result-scroll td small{display:block;font-size:.72rem;color:var(--kd-muted)}
+.kd-result-compact .kd-result-scroll td{padding:5px 7px}
+.kd-result-compact .kd-result-scroll .journal-mark{height:26px;min-width:26px}
+.kd-result-compact .kd-result-scroll .journal-row-actions button{min-height:28px;padding:4px 6px}
+.kd-result-table :is(button,input,select):focus-visible{outline:2px solid var(--kd-focus);outline-offset:2px}
+.journal-session>summary{padding:15px 18px;gap:11px}
+.journal-session-title{gap:4px}
+.journal-session-title strong{font-size:1.06rem}
+.journal-session-body{padding:12px;gap:10px}
+.journal-class>summary{padding:12px 14px}
+.journal-class-body{padding:12px}
+.journal-class-body>.toolbar{margin-bottom:10px}
+@media(max-width:850px){.kd-result-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.kd-result-stats{gap:5px}.kd-result-stats>div{padding:9px 7px}.kd-result-stats b{font-size:1.15rem}.kd-result-stats span{font-size:.68rem}.kd-result-tools{gap:7px}.kd-result-search{grid-column:1/-1}.kd-result-tools .kd-result-density{grid-column:1/-1;min-height:28px}.kd-result-scroll{max-height:60vh}.kd-result-table .kd-result-scroll table{min-width:540px}.kd-result-table[data-result-live] .kd-result-scroll table{min-width:720px}.kd-result-selection button{min-height:42px}.journal-class-body{padding:8px}}
+/* Override old mobile card layout only for enhanced tables; retain native table navigation. */
+@media(max-width:500px){.journal-class .kd-result-scroll thead{position:static;width:auto;height:auto;overflow:visible;clip-path:none;display:table-header-group}.journal-class .kd-result-scroll tbody{display:table-row-group}.journal-class .kd-result-scroll tr{display:table-row;padding:0;border:0}.journal-class .kd-result-scroll td{display:table-cell;grid-column:auto;border-bottom:1px solid #edf1f6;padding:8px;min-width:0}.journal-class .kd-result-scroll .journal-row-actions{justify-content:flex-start}}
