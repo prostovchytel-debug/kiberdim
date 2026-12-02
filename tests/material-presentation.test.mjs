@@ -11,11 +11,10 @@ test('activity cards retain safe destinations, artwork and escaped teacher text'
  }
  assert.ok(!activityCard({type:'test',url:'javascript:alert(1)'}).includes('<a'));
 });
-test('PDF layout controls preserve Drive preview and direct PDF fit preference',()=>{
- const drive=blockHTML({type:'pdf',url:'https://drive.google.com/file/d/abc123/view',title:'PDF'});
- assert.match(drive,/data-layout="portrait"/);assert.match(drive,/data-layout="landscape"/);
- assert.match(drive,/https:\/\/drive.google.com\/file\/d\/abc123\/preview/);
- assert.match(blockHTML({type:'pdf',url:'https://example.com/a.pdf'}),/#view=Fit&amp;zoom=70/);
+test('KD Book preserves Drive fallback and direct PDF source',()=>{
+ const drive=blockHTML({type:'pdf',id:'a',url:'https://drive.google.com/file/d/abc123/view',title:'PDF'});
+ assert.match(drive,/class="kd-book"/);assert.match(drive,/data-book-fallback="https:\/\/drive.google.com\/file\/d\/abc123\/preview"/);
+ const direct=blockHTML({type:'pdf',id:'b',url:'https://example.com/a.pdf'});assert.match(direct,/data-book-url="https:\/\/example.com\/a.pdf"/);assert.match(direct,/Звичайний переглядач/);
 });
 test('image enlargement uses the same safe normalized source as the image',()=>{
  const html=imageButton('https://drive.google.com/file/d/abc123/view','<cover>');

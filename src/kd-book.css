@@ -14,7 +14,7 @@
 .kd-book-paper{display:flex;gap:4px;align-items:center;justify-content:center;flex:none;position:relative}
 .kd-book-sheet{flex:none;background:#fff;box-shadow:0 4px 13px #253b6829;border-radius:2px;overflow:hidden}
 .kd-book-sheet canvas{display:block;max-width:none!important;max-height:none!important}
-.kd-book-paper.is-spread:after{content:"";position:absolute;top:0;bottom:0;left:50%;width:8px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#34486622,transparent);pointer-events:none}
+.kd-book-paper.is-spread:after{content:"";position:absolute;top:0;bottom:0;left:var(--book-spine,50%);width:8px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#34486622,transparent);pointer-events:none}
 .kd-book-paper.is-scroll{flex-direction:column;gap:10px}.kd-book-stage:has(.is-scroll){align-items:flex-start}
 .kd-book-page{display:flex;align-items:center;gap:5px;font-size:.8rem;white-space:nowrap}.kd-book-page input{width:64px;text-align:center}.kd-book-space{flex:1}
 .kd-book-caption{text-align:center;font-size:.74rem;padding:0 8px 8px;color:var(--book-ink)}
@@ -31,3 +31,5 @@
 .kd-book button:focus-visible,.kd-book select:focus-visible,.kd-book input:focus-visible,.kd-book-stage:focus-visible{outline:2px solid #3451c6;outline-offset:2px}
 @media(max-width:600px){.kd-book-brand small{display:none}.kd-book-tools,.kd-book-bottom{gap:4px;padding:6px}.kd-book-tools button,.kd-book-bottom button{min-width:42px;min-height:42px}.kd-book-stage{height:clamp(280px,65svh,620px);padding:8px}.kd-book-cover{font-size:.7rem}.kd-book-tools select{max-width:140px}.kd-book-page input{width:54px}}
 @media print{.kd-book{display:none!important}}
+
+.kd-book-fallback-tools{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;padding:8px;font-size:.75rem}.kd-book-fallback-tools button{background:#fff;border:1px solid #d6e0ef;color:#3451c6;min-height:36px;border-radius:8px;padding:6px 9px;font-size:.75rem}.kd-book-original[data-layout=portrait] iframe{width:min(100%,560px);margin:auto;height:70vh;aspect-ratio:210/297}.kd-book-original[data-layout=landscape] iframe{width:min(100%,880px);margin:auto;height:55vh}.kd-book-original[data-layout=wide] iframe{width:100%;height:75vh}
