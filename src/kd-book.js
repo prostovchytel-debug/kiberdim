@@ -39,7 +39,7 @@ function createBook(host,scope){
  const msg=t=>{status.hidden=!t;status.querySelector('span').textContent=t;};
  const cancel=()=>{for(const r of renderTasks)try{r.cancel();}catch{}renderTasks=[];};
  const cancelThumbs=()=>{thumbObserver?.disconnect();thumbObserver=null;thumbVersion++;for(const r of thumbTasks)try{r.cancel();}catch{}thumbTasks=[];};
- function release(){continuous?.dispose();continuous=null;preferences.hidden=true;loadGeneration++;started=false;readerController?.abort();readerController=null;clearTimeout(loadTimer);clearTimeout(resizeTimer);observer?.disconnect();resize?.disconnect();version++;searchVersion++;cancel();cancelThumbs();const pending=task;task=null;doc=null;if(pending)Promise.resolve(pending.destroy()).catch(()=>{});}
+ function release(){preferences.hidden=true;continuous?.dispose();continuous=null;loadGeneration++;started=false;readerController?.abort();readerController=null;clearTimeout(loadTimer);clearTimeout(resizeTimer);observer?.disconnect();resize?.disconnect();version++;searchVersion++;cancel();cancelThumbs();const pending=task;task=null;doc=null;if(pending)Promise.resolve(pending.destroy()).catch(()=>{});}
  function dispose(){if(!alive)return;alive=false;controller.abort();release();if(document.fullscreenElement===host)document.exitFullscreen?.().catch(()=>{});}
  function paintSwitch(){
   const original=view==='original';
@@ -49,7 +49,7 @@ function createBook(host,scope){
   originalButton.title=original?'Повернутися до власного PDF-плеєра':doc?'Перемкнути режим читання без повторного завантаження PDF':'Відкрити резервний переглядач PDF';
  }
  function showOriginal(reason=''){
-  if(!alive||view==='original')return;save();release();view='original';reader.hidden=true;reader.replaceChildren();fallback.hidden=false;paintSwitch();host.dataset.viewer='original';fallbackTools.hidden=!host.dataset.bookFallback;paintFallbackLayout();msg(reason);
+  if(!alive||view==='original')return;save();release();view='original';reader.hidden=true;reader.replaceChildren();fallback.hidden=false;paintSwitch();host.querySelector('.kd-book-brand b').textContent='KD Book';host.dataset.viewer='original';fallbackTools.hidden=!host.dataset.bookFallback;paintFallbackLayout();msg(reason);
   host.classList.remove('kd-book-expanded');if(document.fullscreenElement===host)document.exitFullscreen?.().catch(()=>{});
   if(!fallback.childElementCount&&host.dataset.bookFallback){const iframe=document.createElement('iframe');iframe.title=host.dataset.bookTitle;iframe.referrerPolicy='no-referrer';iframe.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation allow-popups');iframe.allowFullscreen=true;const url=new URL(host.dataset.bookFallback);if(/\.pdf$/i.test(url.pathname))url.hash='view=Fit';iframe.src=url.href;fallback.append(iframe);}
   if(!fallback.childElementCount)msg('Власний переглядач недоступний. Відкрийте оригінал за посиланням нижче.');
@@ -78,7 +78,7 @@ function createBook(host,scope){
   reader.hidden=true;msg('Повертаємося до KD Book…');void start();
  }
  function paintPreferences(){
-  host.dataset.theme=theme;host.dataset.readMode=mode;host.querySelector('.kd-book-brand b').textContent=mode==='scroll'?'KD Reader':'KD Book';
+  host.dataset.theme=theme;host.dataset.readMode=mode;host.querySelector('.kd-book-brand b').textContent=mode==='scroll'?'KD Reader':'KD Book';host.querySelector('.kd-book-brand small').textContent=mode==='scroll'?'Безперервне читання':'Цифровий підручник';
   const coverButton=preferences.querySelector('[data-book-action=cover]'),themeButton=preferences.querySelector('[data-book-action=theme]');
   const names={light:['sun','Світле'],warm:['warm','Тепле'],dark:['moon','Темне']},[symbol,label]=names[theme];
   coverButton.hidden=mode==='scroll';coverButton.setAttribute('aria-pressed',String(cover));paintSwitch();themeButton.innerHTML=svg(symbol)+'<span>'+label+'</span>';themeButton.setAttribute('aria-label','Тло: '+label+'. Змінити тему читання');themeButton.title='Тло: '+label+'. Натисніть для зміни';
@@ -103,7 +103,7 @@ function createBook(host,scope){
  }
  function changeMode(next){if(!['auto','single','scroll'].includes(next)||next===mode)return;mode=next;zoom=1;preferences.querySelector('[data-book-mode]').value=mode;paintPreferences();save();void draw();}
  function groups(){const s=reader.querySelector('.kd-book-stage');return bookSpreads(pages,{double:bookDouble(s.clientWidth,s.clientHeight,mode),cover});}
- function go(n){if(!doc||!Number.isFinite(n))return;page=Math.max(1,Math.min(doc.numPages,Math.trunc(n)));save();if(panel==='thumbs')paintThumbSelection(true);if(mode==='scroll'&&continuous){continuous.jump(page);paintReaderNav();}else void draw();}
+ function go(n){if(!doc||!Number.isFinite(n))return;page=Math.max(1,Math.min(doc.numPages,Math.trunc(n)));save();if(panel==='thumbs')paintThumbSelection(true);if(mode==='scroll'&&continuous){continuous.jump(page);paintReaderNav();reader.querySelector('.kd-book-page input').value=page;}else void draw();}
  function move(d){if(!doc)return;if(mode==='scroll'){go(page+d);return;}const g=groups(),i=bookSpreadIndex(g,page);if(g[i+d])go(g[i+d][0]);}
  async function canvasPage(n,scale,holder,token,thumbnail=false){
  const p=await doc.getPage(n);if(!alive||!doc||(thumbnail?token!==thumbVersion:token!==version))return;
