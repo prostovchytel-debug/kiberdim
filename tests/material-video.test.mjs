@@ -11,7 +11,7 @@ test('Drive video gets extra room and an external viewing fallback',()=>{
  assert.match(html,/Відкрити відео окремо/);
  assert.match(html,/target="_blank"/);
 });
-test('native video remains inline and other embed types are unaffected',()=>{
+test('native video remains inline, PDF uses KD Book and presentations retain their embed',()=>{
  const native=blockHTML(block('video','https://example.org/video.mp4'));
  assert.match(native,/class="mat-video-player"/);
  assert.match(native,/controls preload="metadata" playsinline/);
@@ -21,7 +21,7 @@ test('native video remains inline and other embed types are unaffected',()=>{
  assert.doesNotMatch(youtube,/mat-drive-video/);
  const pdf=blockHTML(block('pdf','https://drive.google.com/file/d/abc123/view'));
  assert.doesNotMatch(pdf,/mat-video-player/);
- assert.match(pdf,/mat-pdf-frame/);
+ assert.match(pdf,/class="kd-book"/);
 });
 test('responsive rules reserve player chrome space and contain direct video',()=>{
  const css=readFileSync(new URL('../src/materials.css',import.meta.url),'utf8');
