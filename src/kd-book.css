@@ -17,7 +17,6 @@
 .kd-book-paper.is-spread:after{content:"";position:absolute;top:0;bottom:0;left:var(--book-spine,50%);width:8px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#34486622,transparent);pointer-events:none}
 .kd-book-paper.is-scroll{flex-direction:column;gap:10px}.kd-book-stage:has(.is-scroll){align-items:flex-start}
 .kd-book-page{display:flex;align-items:center;gap:5px;font-size:.8rem;white-space:nowrap}.kd-book-page input{width:64px;text-align:center}.kd-book-space{flex:1}
-.kd-book-caption{text-align:center;font-size:.74rem;padding:0 8px 8px;color:var(--book-ink)}
 .kd-book-panel{background:var(--book-bar);padding:7px 9px;border-top:1px solid #dce4f0}
 .kd-book-thumbs{display:flex;overflow:auto;gap:6px;max-height:120px;overscroll-behavior:contain}
 .kd-book-thumb{flex:0 0 80px;display:grid!important;justify-items:center;gap:4px}.kd-book-thumb-paper{display:grid;place-items:center;background:white;border:1px solid #cbd5e1;width:64px;max-height:86px;overflow:hidden}.kd-book-thumb small{font-size:.68rem}
@@ -54,7 +53,6 @@
 .kd-book-zoom{justify-self:end}
 .kd-book .kd-book-bottom button{min-height:36px;min-width:36px;width:auto;padding:5px 7px;white-space:nowrap}
 .kd-book .kd-book-page input{width:58px;min-height:36px;padding:4px;text-align:center}
-.kd-book .kd-book-caption{grid-column:1/-1;padding:0;line-height:1.25;font-size:.68rem}
 .kd-book .kd-book-panel{border-top:1px solid #dce4f0;border-bottom:1px solid #dce4f0}
 .kd-book:fullscreen,.kd-book.kd-book-expanded{container-type:inline-size}
 .kd-book:fullscreen .kd-book-stage,.kd-book.kd-book-expanded .kd-book-stage{flex:1 1 0;min-height:0;height:auto}
@@ -86,7 +84,6 @@
  .kd-book:fullscreen .kd-book-bottom,.kd-book.kd-book-expanded .kd-book-bottom{grid-template-columns:auto 1fr auto}
  .kd-book:fullscreen .kd-book-utilities,.kd-book.kd-book-expanded .kd-book-utilities{grid-row:1;grid-column:2}
  .kd-book:fullscreen .kd-book-zoom,.kd-book.kd-book-expanded .kd-book-zoom{grid-row:1;grid-column:3}
- .kd-book:fullscreen .kd-book-caption,.kd-book.kd-book-expanded .kd-book-caption{display:none}
 }
 
 /* Bidirectional reader switch: always visible in the header, including fallback. */
@@ -149,4 +146,12 @@
  .kd-book .kd-book-header>button[data-book-action]{white-space:normal;font-size:.69rem}
 }
 /* Fullscreen height is determined by the viewport, not the inline reader height. */
+.kd-book:fullscreen .kd-book-stage,.kd-book.kd-book-expanded .kd-book-stage{height:auto;min-height:0;flex:1 1 0}
+
+/* Reading position is announced to assistive technology without occupying a footer row. */
+.kd-book .kd-book-caption{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
+.kd-book .kd-book-render-error{padding:8px 12px;background:#fff0e9;color:#923c32;font-size:.8rem;overflow-wrap:anywhere}
+@container(min-width:760px){
+ .kd-book .kd-book-stage{height:clamp(300px,calc(76vh + 40px + 18px),1058px)}
+}
 .kd-book:fullscreen .kd-book-stage,.kd-book.kd-book-expanded .kd-book-stage{height:auto;min-height:0;flex:1 1 0}

@@ -38,3 +38,11 @@ test('header owns reading preferences and returns them on reader setup only',()=
  assert.match(css,/@container\(max-width:759px\)/);
  assert.match(css,/calc\(76vh \+ 40px\)/);
 });
+
+test('redundant caption is outside the footer and visually hidden; render errors remain visible',()=>{
+ const h=bookReaderMarkup(),css=readFileSync(new URL('../src/kd-book.css',import.meta.url),'utf8'),js=readFileSync(new URL('../src/kd-book.js',import.meta.url),'utf8');
+ assert.match(h,/<\/div><\/div><div class="kd-book-caption" role="status" aria-live="polite"><\/div><div class="kd-book-render-error" role="alert" hidden>/);
+ assert.match(css,/\.kd-book \.kd-book-caption\{position:absolute;[^}]*clip-path:inset\(50%\)/);
+ assert.match(js,/renderError.hidden=true;renderError.textContent=''/);
+ assert.match(js,/renderError.hidden=false/);
+});
