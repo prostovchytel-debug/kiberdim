@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {resolveAction,isStandardButton,noticeKind} from '../src/kd-ui.js';
+test('consistent semantic actions',()=>{for(const [label,action,tone] of [['Редагувати','editUser','blue'],['Редагувати','editTest','blue'],['Зберегти готовий тест','be-save','success'],['Створити копію','','gold'],['Додати матеріал','','primary'],['Експортувати JSON','','mint'],['Переглянути','','violet'],['Видалити пару','','danger'],['Архівувати','','neutral'],['До бібліотеки','','outline']])assert.equal(resolveAction(label,action).tone,tone);});
+test('specialized controls and unknown actions are not restyled',()=>{assert.equal(isStandardButton(['primary','wide']),true);assert.equal(isStandardButton(['primary','session-deck-button']),false);assert.equal(isStandardButton(['outline','bee-copy']),false);assert.equal(resolveAction('Варіант А','answer'),null);assert.equal(resolveAction('Підтвердити','',true).tone,'danger');});
+test('notice defaults conservatively and explicit errors take precedence',()=>{assert.equal(noticeKind('Матеріал збережено.'),'success');assert.equal(noticeKind('Виправте помилки: 2.'),'warning');assert.equal(noticeKind('Не вдалося зберегти.'),'error');assert.equal(noticeKind('Невідомий статус'),'info');assert.equal(noticeKind('Матеріал збережено.','error'),'error');});
