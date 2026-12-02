@@ -54,3 +54,46 @@
 
 .kd-filter-ready .kd-filter-search:focus-within{border-color:#9cb1ec;box-shadow:0 0 0 2px #e3eaff}
 .kd-filter-ready .kd-filter-search.is-active{border-color:#a8baf0;background:#f1f5ff}
+
+/* Desktop filter readability */
+@media(min-width:851px){
+ .kd-filter-ready{gap:10px!important}
+ .kd-filter-body{container-type:inline-size}
+ /* The full-width search spans the grid; explicit tracks prevent empty
+    auto-fit tracks from shrinking the three actual filter tiles. */
+ .kd-filter-ready .kd-filter-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .kd-filter-ready .kd-filter-grid:has(>.kd-filter-tile:nth-child(2 of .kd-filter-tile:not(.kd-filter-search))){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kd-filter-ready .kd-filter-grid:has(>.kd-filter-tile:nth-child(3 of .kd-filter-tile:not(.kd-filter-search))){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .kd-filter-ready button.kd-filter-trigger{min-height:62px;padding:8px 12px;gap:10px}
+ .kd-filter-ready .kd-filter-icon{width:40px;height:40px}
+ .kd-filter-ready .kd-filter-icon svg{width:22px;height:22px}
+ .kd-filter-ready .kd-filter-copy{gap:4px}
+ .kd-filter-ready .kd-filter-copy small{font-size:.79rem}
+ .kd-filter-ready .kd-filter-value{font-size:.98rem;line-height:1.25}
+ .kd-filter-ready .kd-filter-trigger>svg{width:17px;height:17px}
+ .kd-filter-ready .kd-filter-heading{font-size:1rem}
+ .kd-filter-ready .kd-filter-heading small{font-size:.8rem}
+ .kd-filter-ready button.kd-filter-reset,.kd-filter-ready button.kd-filter-toggle{font-size:.85rem}
+ .kd-filter-ready .kd-filter-search input{font-size:.98rem}
+ .kd-filter-ready button.kd-filter-chip{font-size:.86rem}
+ .kd-filter-popup .kd-filter-option-search,.kd-filter-popup button.kd-filter-option{font-size:.95rem}
+ .kd-filter-popup button.kd-filter-option{min-height:43px}
+ /* Use actual available panel width, not only viewport width. */
+ @container (max-width:549px){
+  .kd-filter-ready .kd-filter-grid:has(>.kd-filter-tile:nth-child(3 of .kd-filter-tile:not(.kd-filter-search))){grid-template-columns:repeat(2,minmax(0,1fr))}
+ }
+ @container (max-width:339px){
+  .kd-filter-ready .kd-filter-grid:has(>.kd-filter-tile:nth-child(2 of .kd-filter-tile:not(.kd-filter-search))){grid-template-columns:minmax(0,1fr)}
+ }
+ @container (min-width:780px){
+  .kd-filter-ready .kd-filter-grid:has(>.kd-filter-tile:nth-child(4 of .kd-filter-tile:not(.kd-filter-search))){grid-template-columns:repeat(4,minmax(0,1fr))}
+ }
+ @container (min-width:1000px){
+  .kd-filter-ready .kd-filter-grid:has(>.kd-filter-tile:nth-child(5 of .kd-filter-tile:not(.kd-filter-search))){grid-template-columns:repeat(5,minmax(0,1fr))}
+ }
+ @container (min-width:1200px){
+  .kd-filter-ready .kd-filter-grid:has(>.kd-filter-tile:nth-child(6 of .kd-filter-tile:not(.kd-filter-search))){grid-template-columns:repeat(6,minmax(0,1fr))}
+ }
+ /* Single journal selector stays compact within the heading. */
+ .journal-intro>.kd-filter-ready{min-width:min(240px,100%)}
+}
