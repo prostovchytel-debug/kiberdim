@@ -195,3 +195,11 @@
  .kd-book[data-viewer=original] .kd-book-header>button.kd-book-return{grid-column:2}
 }
 /* Width is already capped at 100% in each layout. Preserve portrait proportions on tablets and phones instead of forcing all modes to full width. */
+
+/* KD Reader: the scroll surface spans the full player, never a narrow nested iframe. */
+.kd-book .kd-book-stage.is-reader{display:block;overflow:auto;scrollbar-gutter:stable;overflow-anchor:none;touch-action:pan-x pan-y}
+.kd-book .kd-book-paper.is-reader{display:block;position:relative;margin:0;max-width:none;min-width:100%;flex:none}
+.kd-book .kd-book-paper.is-reader .kd-reader-sheet{position:absolute;left:50%;transform:translateX(-50%);margin:0;box-sizing:border-box}
+.kd-reader-sheet:empty::after{content:attr(aria-label);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#718096;font-size:.8rem;white-space:nowrap}
+.kd-book[data-read-mode=scroll] .kd-book-header>button[data-book-action=switch-reader],.kd-book .kd-book-header>button[data-book-action=switch-reader]{background:#fff0c8;border-color:#e4bf62;color:#684807;font-weight:750}
+.kd-book .kd-book-stage:not(.is-reader){touch-action:pan-x pan-y}
