@@ -114,3 +114,39 @@
 .kd-book .kd-book-search-results button{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .kd-book:fullscreen .kd-book-reader,.kd-book.kd-book-expanded .kd-book-reader{min-width:0;max-width:100%}
 @media(max-height:500px){.kd-book .kd-book-thumb-paper{height:58px;max-height:58px}.kd-book .kd-book-thumb{flex-basis:64px;width:64px;min-width:64px;max-width:64px}}
+
+/* Single header row on roomy players, with independent footer navigation. */
+.kd-book .kd-book-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:5px;padding:5px 9px}
+.kd-book .kd-book-header>.kd-book-brand{grid-column:1;grid-row:1;white-space:nowrap}
+.kd-book .kd-book-header>.kd-book-tools{grid-column:2;grid-row:1;justify-self:center;width:auto;max-width:100%;min-width:0;background:transparent;padding:0;gap:5px}
+.kd-book .kd-book-header>button[data-book-action]{grid-column:3;grid-row:1;justify-self:end;max-width:none;min-height:36px;white-space:nowrap}
+.kd-book .kd-book-header .kd-book-mode-wrap{min-width:0;flex:0 1 auto}
+.kd-book .kd-book-header .kd-book-tools select[data-book-mode]{width:auto;max-width:100%;min-width:0;text-overflow:ellipsis}
+.kd-book .kd-book-header .kd-book-tools button{max-width:none;min-height:36px;white-space:nowrap}
+.kd-book .kd-book-header .kd-book-tools .kd-book-cover{background:white;color:#3451c6;border-color:#d6e0ef}
+.kd-book .kd-book-header .kd-book-cover[aria-pressed=true]{background:#fff0c8;border-color:#d8b45b;color:#79540d}
+.kd-book .kd-book-header .kd-book-theme{background:white;color:#3451c6;border-color:#d6e0ef}
+.kd-book[data-theme=warm] .kd-book-header .kd-book-theme{background:#fff0c8;border-color:#d8b45b;color:#79540d}
+.kd-book[data-theme=dark] .kd-book-header .kd-book-theme{background:#354b69;border-color:#7891b3;color:#f0f4fa}
+@container(min-width:760px){
+ .kd-book .kd-book-stage{height:clamp(300px,calc(76vh + 40px),1040px)}
+}
+@container(max-width:1060px){.kd-book .kd-book-brand small{display:none}}
+@container(max-width:759px){
+ .kd-book .kd-book-header{grid-template-columns:minmax(0,1fr) auto}
+ .kd-book .kd-book-header>.kd-book-tools{grid-column:1/-1;grid-row:2;justify-self:start;width:100%;gap:5px}
+ .kd-book .kd-book-header>button[data-book-action]{grid-column:2}
+ .kd-book .kd-book-header .kd-book-tools button{min-height:40px}
+ .kd-book .kd-book-header .kd-book-mode-wrap{flex:0 1 auto;max-width:100%}
+ .kd-book .kd-book-header .kd-book-tools select[data-book-mode]{min-height:38px}
+}
+@container(max-width:380px){
+ .kd-book .kd-book-header{padding:4px 6px;gap:4px}
+ .kd-book .kd-book-header>.kd-book-tools{gap:3px}
+ .kd-book .kd-book-header .kd-book-tools button{padding:4px 5px;font-size:.7rem;gap:3px}
+ .kd-book .kd-book-header .kd-book-mode-wrap{padding:0 3px}
+ .kd-book .kd-book-header .kd-book-tools select[data-book-mode]{font-size:.7rem;padding-right:4px}
+ .kd-book .kd-book-header>button[data-book-action]{white-space:normal;font-size:.69rem}
+}
+/* Fullscreen height is determined by the viewport, not the inline reader height. */
+.kd-book:fullscreen .kd-book-stage,.kd-book.kd-book-expanded .kd-book-stage{height:auto;min-height:0;flex:1 1 0}

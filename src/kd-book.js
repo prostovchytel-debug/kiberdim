@@ -9,7 +9,7 @@ let libPromise;
 function pdfLibrary(){if(!libPromise)libPromise=import('../vendor/pdfjs/pdf.mjs').then(lib=>{lib.GlobalWorkerOptions.workerSrc=new URL('../vendor/pdfjs/pdf.worker.mjs',import.meta.url).href;return lib;}).catch(e=>{libPromise=null;throw e;});return libPromise;}
 export function bookMarkup(b,source,drive){
  const url=drive?driveCandidate(drive):source?.url||'';
- return '<div class="kd-book" data-book-id="'+esc(b.id)+'" data-book-url="'+esc(url)+'" data-book-fallback="'+esc(source?.url||'')+'" data-book-title="'+esc(b.title||'Навчальний документ')+'"><div class="kd-book-header"><span class="kd-book-brand">'+svg('book')+'<b>KD Book</b><small>Цифровий підручник</small></span><button type="button" data-book-action="original">Звичайний переглядач</button></div><div class="kd-book-status" role="status"><img src="./assets/bee-wave.gif" alt=""> <span>Готуємо цифрову книгу…</span></div><div class="kd-book-reader" hidden></div><div class="kd-book-original" hidden></div></div>';
+ return '<div class="kd-book" data-book-id="'+esc(b.id)+'" data-book-url="'+esc(url)+'" data-book-fallback="'+esc(source?.url||'')+'" data-book-title="'+esc(b.title||'Навчальний документ')+'"><div class="kd-book-header"><span class="kd-book-brand">'+svg('book')+'<b>KD Book</b><small>Цифровий підручник</small></span>'+bookPreferencesMarkup()+'<button type="button" data-book-action="original">Звичайний переглядач</button></div><div class="kd-book-status" role="status"><img src="./assets/bee-wave.gif" alt=""> <span>Готуємо цифрову книгу…</span></div><div class="kd-book-reader" hidden></div><div class="kd-book-original" hidden></div></div>';
 }
 const instances=new Map();let userScope='';
 export function mountBooks(root=document,user=''){
@@ -18,12 +18,15 @@ export function mountBooks(root=document,user=''){
  for(const host of root.querySelectorAll('.kd-book'))if(!instances.has(host))instances.set(host,createBook(host,userScope));
 }
 export function disposeBooks(){for(const dispose of instances.values())dispose();instances.clear();}
+export function bookPreferencesMarkup(){
+ return '<div class="kd-book-tools" hidden role="group" aria-label="Налаштування читання"><label class="kd-book-mode-wrap">'+svg('book')+'<select data-book-mode aria-label="Режим читання"><option value="auto">Розумна книга</option><option value="single">Одна сторінка</option><option value="scroll">Стрічка (3 сторінки)</option></select></label><button type="button" class="kd-book-cover" data-book-action="cover" aria-pressed="false" title="Перша сторінка окремо">'+svg('cover')+'<span>Обкладинка</span></button><button type="button" class="kd-book-theme" data-book-action="theme" title="Змінити тло читання">'+svg('sun')+'<span>Світле</span></button></div>';
+}
 export function bookReaderMarkup(){
- return '<div class="kd-book-tools" role="group" aria-label="Налаштування читання"><label class="kd-book-mode-wrap">'+svg('book')+'<select data-book-mode aria-label="Режим читання"><option value="auto">Розумна книга</option><option value="single">Одна сторінка</option><option value="scroll">Стрічка (3 сторінки)</option></select></label><button type="button" class="kd-book-cover" data-book-action="cover" aria-pressed="false" title="Перша сторінка окремо">'+svg('cover')+'<span>Обкладинка</span></button><button type="button" class="kd-book-theme" data-book-action="theme" title="Змінити тло читання">'+svg('sun')+'<span>Світле</span></button></div><div class="kd-book-stage" tabindex="0" aria-label="Сторінки документа"><div class="kd-book-paper"></div></div><div class="kd-book-panel" hidden></div><div class="kd-book-bottom"><div class="kd-book-nav" role="group" aria-label="Навігація сторінками">'+btn('prev','left','Попередній розворот')+'<label class="kd-book-page"><input type="number" min="1" step="1" aria-label="Номер сторінки"><span></span></label>'+btn('next','right','Наступний розворот')+'</div><div class="kd-book-utilities" role="group" aria-label="Інструменти читання">'+btn('thumbs','grid','Сторінки')+btn('search','search','Пошук тексту')+btn('bookmark','bookmark','Закладка')+btn('fullscreen','full','На весь екран')+'</div><div class="kd-book-zoom" role="group" aria-label="Масштаб">'+btn('minus','minus','Зменшити')+'<button type="button" data-book-action="fit" class="kd-book-fit">Вписати</button>'+btn('plus','plus','Збільшити')+'</div><div class="kd-book-caption" role="status" aria-live="polite"></div></div>';
+ return '<div class="kd-book-stage" tabindex="0" aria-label="Сторінки документа"><div class="kd-book-paper"></div></div><div class="kd-book-panel" hidden></div><div class="kd-book-bottom"><div class="kd-book-nav" role="group" aria-label="Навігація сторінками">'+btn('prev','left','Попередній розворот')+'<label class="kd-book-page"><input type="number" min="1" step="1" aria-label="Номер сторінки"><span></span></label>'+btn('next','right','Наступний розворот')+'</div><div class="kd-book-utilities" role="group" aria-label="Інструменти читання">'+btn('thumbs','grid','Сторінки')+btn('search','search','Пошук тексту')+btn('bookmark','bookmark','Закладка')+btn('fullscreen','full','На весь екран')+'</div><div class="kd-book-zoom" role="group" aria-label="Масштаб">'+btn('minus','minus','Зменшити')+'<button type="button" data-book-action="fit" class="kd-book-fit">Вписати</button>'+btn('plus','plus','Збільшити')+'</div><div class="kd-book-caption" role="status" aria-live="polite"></div></div>';
 }
 
 function createBook(host,scope){
- const controller=new AbortController(),signal=controller.signal,reader=host.querySelector('.kd-book-reader'),fallback=host.querySelector('.kd-book-original'),status=host.querySelector('.kd-book-status'),originalButton=host.querySelector('[data-book-action=original]');
+ const controller=new AbortController(),signal=controller.signal,reader=host.querySelector('.kd-book-reader'),fallback=host.querySelector('.kd-book-original'),status=host.querySelector('.kd-book-status'),preferences=host.querySelector('.kd-book-tools'),originalButton=host.querySelector('[data-book-action=original]');
  let alive=true,started=false,view='book',loadGeneration=0,readerController=null,doc=null,task=null,loadTimer,observer,resize,version=0,thumbVersion=0,searchVersion=0,renderTasks=[],thumbTasks=[],page=1,pages=[],mode='auto',cover=false,zoom=1,theme='light',bookmarks=new Set(),panel='',lastWidth=0,lastHeight=0,resizeTimer,thumbObserver;
  const key='kd-book:'+scope+':'+host.dataset.bookId;
  let store;try{store=scope?localStorage:sessionStorage;}catch{}
@@ -32,7 +35,7 @@ function createBook(host,scope){
  const msg=t=>{status.hidden=!t;status.querySelector('span').textContent=t;};
  const cancel=()=>{for(const r of renderTasks)try{r.cancel();}catch{}renderTasks=[];};
  const cancelThumbs=()=>{thumbObserver?.disconnect();thumbObserver=null;thumbVersion++;for(const r of thumbTasks)try{r.cancel();}catch{}thumbTasks=[];};
- function release(){loadGeneration++;started=false;readerController?.abort();readerController=null;clearTimeout(loadTimer);clearTimeout(resizeTimer);observer?.disconnect();resize?.disconnect();version++;searchVersion++;cancel();cancelThumbs();const pending=task;task=null;doc=null;if(pending)Promise.resolve(pending.destroy()).catch(()=>{});}
+ function release(){preferences.hidden=true;loadGeneration++;started=false;readerController?.abort();readerController=null;clearTimeout(loadTimer);clearTimeout(resizeTimer);observer?.disconnect();resize?.disconnect();version++;searchVersion++;cancel();cancelThumbs();const pending=task;task=null;doc=null;if(pending)Promise.resolve(pending.destroy()).catch(()=>{});}
  function dispose(){if(!alive)return;alive=false;controller.abort();release();if(document.fullscreenElement===host)document.exitFullscreen?.().catch(()=>{});}
  function paintSwitch(){
   const original=view==='original';
@@ -55,7 +58,7 @@ function createBook(host,scope){
  }
  function paintPreferences(){
   host.dataset.theme=theme;
-  const coverButton=reader.querySelector('[data-book-action=cover]'),themeButton=reader.querySelector('[data-book-action=theme]');
+  const coverButton=preferences.querySelector('[data-book-action=cover]'),themeButton=preferences.querySelector('[data-book-action=theme]');
   const names={light:['sun','Світле'],warm:['warm','Тепле'],dark:['moon','Темне']},[symbol,label]=names[theme];
   coverButton.setAttribute('aria-pressed',String(cover));themeButton.innerHTML=svg(symbol)+'<span>'+label+'</span>';themeButton.setAttribute('aria-label','Тло: '+label+'. Змінити тему читання');themeButton.title='Тло: '+label+'. Натисніть для зміни';
  }
@@ -63,7 +66,7 @@ function createBook(host,scope){
  readerController?.abort();readerController=new AbortController();const readerSignal=readerController.signal;
  panel='';lastWidth=0;lastHeight=0;
  reader.innerHTML=bookReaderMarkup();
- reader.querySelector('[data-book-mode]').value=mode;paintPreferences();
+ preferences.querySelector('[data-book-mode]').value=mode;paintPreferences();preferences.hidden=false;
  reader.hidden=false;msg('');
  const stage=reader.querySelector('.kd-book-stage');
  resize=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(w===lastWidth&&h===lastHeight)return;lastWidth=w;lastHeight=h;clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>void draw(),100);});resize.observe(stage);
@@ -71,7 +74,7 @@ function createBook(host,scope){
  let touch=null;
  stage.addEventListener('touchstart',e=>{if(e.touches.length===1)touch={x:e.touches[0].clientX,y:e.touches[0].clientY};else touch=null;},{passive:true,signal:readerSignal});
  stage.addEventListener('touchend',e=>{if(!touch||zoom>1||mode==='scroll')return;const t=e.changedTouches[0],dx=t.clientX-touch.x,dy=t.clientY-touch.y;touch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)move(dx<0?1:-1);},{passive:true,signal:readerSignal});
- reader.addEventListener('change',e=>{if(e.target.matches('[data-book-mode]')){mode=e.target.value;zoom=1;}else if(e.target.matches('.kd-book-page input')){go(Number(e.target.value));return;}else return;save();void draw();},{signal:readerSignal});
+ host.addEventListener('change',e=>{if(e.target.matches('[data-book-mode]')){mode=e.target.value;zoom=1;}else if(e.target.matches('.kd-book-page input')){go(Number(e.target.value));return;}else return;save();void draw();},{signal:readerSignal});
  reader.addEventListener('submit',e=>{if(!e.target.matches('.kd-book-search-form'))return;e.preventDefault();void search(e.target.elements.query.value);},{signal:readerSignal});
  void draw();
  }
