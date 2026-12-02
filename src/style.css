@@ -664,3 +664,71 @@ a.brand img.brand-full{width:104px;height:104px;object-fit:contain}.app-shell .b
  .session-header-actions{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){.session-deck button.session-deck-button{transition:none}.session-deck button.session-deck-button:hover,.session-deck button.session-deck-button:active{transform:none}}
+
+/* KD test library — compact cards and list */
+.kd-bank-results-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 14px}
+.kd-bank-results-head p{margin:0}
+.kd-bank-switch{display:inline-flex;gap:3px;background:#eaf0f8;border:1px solid #dce4f1;border-radius:12px;padding:3px}
+.kd-bank-switch button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:#526784;font-size:.8rem;font-weight:700;box-shadow:none}
+.kd-bank-switch button[aria-pressed=true]{color:#3451c6;background:#fff;border-color:#e0e7f4;box-shadow:0 2px 5px #23406a0c}
+.kd-bank-icon{width:19px;height:19px;flex:none;pointer-events:none}
+.test-grid.kd-bank-grid{grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:16px}
+.test-grid.kd-bank-grid:not(.kd-bank-list)>article{max-width:540px}
+.test-card.kd-bank-card{padding:16px;gap:12px;min-width:0;border-radius:17px;position:relative;overflow:visible;box-shadow:0 5px 18px #243d7510;transition:box-shadow .2s,border-color .2s}
+.kd-bank-card-head{display:flex;gap:11px;align-items:flex-start;min-width:0}
+.kd-bank-hex{display:grid;place-items:center;flex:0 0 46px;width:46px;height:49px;background:#e9efff;color:#3451c6;clip-path:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%)}
+.kd-bank-hex svg{width:25px;height:25px}
+.kd-bank-copy{min-width:0;flex:1}
+.kd-bank-subject{display:block;color:#3451c6;font-size:.71rem;font-weight:750;letter-spacing:.035em;text-transform:uppercase}
+.kd-bank-card .kd-bank-copy h3{font-size:1.04rem;line-height:1.3;margin:4px 0;overflow-wrap:anywhere}
+.kd-bank-copy p{font-size:.81rem;color:#64748b;margin:0;line-height:1.35;overflow-wrap:anywhere}
+.kd-bank-tags{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.kd-bank-grade,.kd-bank-status{border-radius:7px;padding:4px 8px;font-size:.72rem;font-weight:650;line-height:1.3}
+.kd-bank-grade{background:#fff3d4;color:#95630b}
+.kd-bank-draft{background:#e9eff8;color:#526784}
+.kd-bank-practice{background:#e9f6f2;color:#187969}
+.kd-bank-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:auto}
+.kd-bank-metric{display:flex;align-items:center;gap:7px;padding:9px 7px;min-width:0;border-radius:10px;background:#edf2ff;color:#3451c6}
+.kd-bank-metric-layers{background:#f1edff;color:#7451b4}
+.kd-bank-metric-skills{background:#e9f6f2;color:#187969}
+.kd-bank-metric>span{display:grid;min-width:0;gap:2px}
+.kd-bank-metric b{font-size:1.08rem;line-height:1.15;font-variant-numeric:tabular-nums}
+.kd-bank-metric small{font-size:.66rem;line-height:1.2}
+.kd-bank-actions{display:flex;align-items:center;gap:7px;padding-top:10px;border-top:1px solid #edf1f7}
+.kd-bank-actions>button,.kd-bank-more>summary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:10px;padding:7px 9px;font-size:.8rem;font-weight:750;line-height:1.25;transition:background .18s,transform .18s}
+.kd-bank-actions>button{flex:1;min-width:0}
+.kd-bank-actions>button.kd-bank-edit{background:#edf2ff;border:1px solid #dce5fc;color:#3451c6;box-shadow:none}
+.kd-bank-actions>button.kd-bank-launch{background:linear-gradient(135deg,#3959d5,#2d47ba);color:#fff}
+.kd-bank-more{position:relative;flex:none}
+.kd-bank-more>summary{list-style:none;cursor:pointer;background:#f2f5fa;border:1px solid #e4eaf3;color:#526784;width:42px}
+.kd-bank-more>summary::-webkit-details-marker{display:none}
+.kd-bank-more[open]>summary{background:#e8eeff;color:#3451c6}
+.kd-bank-card:has(.kd-bank-more[open]){z-index:5}
+.kd-bank-menu{position:absolute;z-index:10;right:0;top:calc(100% + 5px);min-width:205px;padding:6px;border:1px solid #dce5f1;border-radius:12px;background:white;box-shadow:0 10px 28px #243d7526;display:grid;gap:3px;animation:kd-bank-menu-in .16s ease-out}
+@keyframes kd-bank-menu-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.kd-bank-menu button.kd-bank-menu-item{display:flex;align-items:center;gap:8px;justify-content:flex-start;min-height:42px;padding:8px 10px;background:white;border:0;border-radius:8px;color:#3451c6;font-size:.82rem;text-align:left;box-shadow:none}
+.kd-bank-menu button.kd-bank-delete{color:#b04b42;border-top:1px solid #f0e7e7}
+.kd-bank-menu button.kd-bank-menu-item:hover{background:#edf2ff}
+.kd-bank-menu button.kd-bank-delete:hover{background:#fbe9e6}
+.kd-bank-card .kd-moderation-notice{margin:0;font-size:.78rem}
+.kd-bank-grid.kd-bank-list{grid-template-columns:minmax(0,1fr)}
+.kd-bank-list .kd-bank-card{display:grid;grid-template-columns:minmax(200px,1.6fr) minmax(100px,.7fr) minmax(230px,1fr) minmax(225px,1fr);align-items:center;gap:12px;padding:12px 14px}
+.kd-bank-list .kd-bank-metrics{margin:0}
+.kd-bank-list .kd-bank-actions{border:0;padding:0}
+.kd-bank-list .kd-moderation-notice{grid-column:1/-1}
+.kd-bank-preview{display:grid;gap:8px;max-height:55vh;overflow:auto;padding:2px}
+.kd-bank-preview-section{border:1px solid #dce5f1;border-radius:10px;background:#f8faff;padding:10px}
+.kd-bank-preview-section summary{cursor:pointer;font-weight:700;color:#253b68}
+.kd-bank-preview-section summary span{font-size:.75rem;color:#64748b;font-weight:500}
+.kd-bank-preview-question{padding:10px 3px;border-top:1px solid #e2e8f0;margin-top:8px;overflow-wrap:anywhere}
+.kd-bank-question-text{white-space:pre-wrap}
+.kd-bank-preview-question ul{padding-left:20px;margin:6px 0 0;font-size:.84rem}
+.kd-bank-history{display:grid;gap:7px}
+.kd-bank-history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #e1e8f2;border-radius:10px;padding:10px}
+.kd-bank-history-row p{margin:3px 0 0}
+.kd-bank-card button:focus-visible,.kd-bank-more summary:focus-visible,.kd-bank-switch button:focus-visible{outline:2px solid #3451c6;outline-offset:2px}
+@media(hover:hover) and (pointer:fine){.kd-bank-card:hover{border-color:#c5d2ec;box-shadow:0 8px 23px #243d7518}.kd-bank-actions>button:hover{transform:translateY(-1px)}}
+@media(max-width:1200px){.kd-bank-list .kd-bank-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kd-bank-list .kd-bank-tags{justify-content:flex-end}}
+@media(max-width:600px){.test-grid.kd-bank-grid{grid-template-columns:minmax(0,1fr);gap:10px}.test-grid.kd-bank-grid:not(.kd-bank-list)>article{max-width:none}.test-card.kd-bank-card{padding:13px;gap:10px}.kd-bank-list .kd-bank-card{grid-template-columns:minmax(0,1fr);gap:8px}.kd-bank-list .kd-bank-tags{justify-content:flex-start}.kd-bank-list .kd-bank-hex{width:35px;height:38px;flex-basis:35px}.kd-bank-list .kd-bank-metric{padding:6px 8px}.kd-bank-list .kd-bank-copy h3{font-size:.96rem}.kd-bank-actions>button,.kd-bank-more>summary{min-height:44px}.kd-bank-switch button{padding:6px 8px}.kd-bank-history-row{flex-wrap:wrap}}
+@media(max-width:350px){.kd-bank-metric{gap:4px;padding:7px 4px}.kd-bank-metric .kd-bank-icon{width:15px;height:15px}.kd-bank-actions>button .kd-bank-icon{width:15px;height:15px}}
+@media(prefers-reduced-motion:reduce){.kd-bank-card,.kd-bank-actions>button,.kd-bank-more>summary{transition:none}.kd-bank-menu{animation:none}.kd-bank-actions>button:hover{transform:none}}
