@@ -318,3 +318,22 @@ button.kd-confirm-accept.is-danger{background:var(--kd-danger-bg);color:var(--kd
 @media(max-width:600px){.kd-result-stats{gap:5px}.kd-result-stats>div{padding:9px 7px}.kd-result-stats b{font-size:1.15rem}.kd-result-stats span{font-size:.68rem}.kd-result-tools{gap:7px}.kd-result-search{grid-column:1/-1}.kd-result-tools .kd-result-density{grid-column:1/-1;min-height:28px}.kd-result-scroll{max-height:60vh}.kd-result-table .kd-result-scroll table{min-width:540px}.kd-result-table[data-result-live] .kd-result-scroll table{min-width:720px}.kd-result-selection button{min-height:42px}.journal-class-body{padding:8px}}
 /* Override old mobile card layout only for enhanced tables; retain native table navigation. */
 @media(max-width:500px){.journal-class .kd-result-scroll thead{position:static;width:auto;height:auto;overflow:visible;clip-path:none;display:table-header-group}.journal-class .kd-result-scroll tbody{display:table-row-group}.journal-class .kd-result-scroll tr{display:table-row;padding:0;border:0}.journal-class .kd-result-scroll td{display:table-cell;grid-column:auto;border-bottom:1px solid #edf1f6;padding:8px;min-width:0}.journal-class .kd-result-scroll .journal-row-actions{justify-content:flex-start}}
+
+/* Keep student identity visible in wide skills matrices. Preserve printable reports. */
+@media screen{
+ .diagnostic-matrix .table-wrap:has(.dg-matrix){max-height:min(65vh,600px);overflow:auto;overscroll-behavior:contain;border:1px solid #e4eaf3;border-radius:12px}
+ .dg-matrix{border-collapse:separate;border-spacing:0}
+ .dg-matrix thead th{position:sticky;top:0;z-index:3;background:#f2f6fc}
+ .dg-matrix tbody th:first-child{position:sticky;left:0;z-index:2;background:#fff;box-shadow:2px 0 4px #233d7510}
+ .dg-matrix thead th:first-child{left:0;z-index:4}
+ .dg-matrix tbody th small{display:block;color:var(--kd-muted);font-weight:500}
+ .dg-matrix td,.dg-matrix th{padding:8px}
+ .report-tasks .table-wrap{border:1px solid #e4eaf3;border-radius:12px}
+ .report-tasks table{border-collapse:separate;border-spacing:0}
+ .report-tasks th{background:#f2f6fc}
+}
+@media print{
+ .kd-result-tools,.kd-result-selection,.kd-result-select-cell{display:none!important}
+ .kd-result-scroll,.diagnostic-matrix .table-wrap{max-height:none;overflow:visible}
+ .kd-result-scroll thead th,.dg-matrix th{position:static!important}
+}

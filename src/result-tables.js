@@ -82,3 +82,19 @@ export function mountResultTables(root=document){
   apply();
  }
 }
+
+export function captureResultViewport(root=document){
+ const boxes=[...root.querySelectorAll('[data-result-table]')],active=document.activeElement;
+ return boxes.map(box=>{const sc=box.querySelector('.kd-result-scroll'),focus=box.contains(active)?active:null,controls=[...box.querySelectorAll('input,select,button,summary')];return {key:box.dataset.resultTable,top:sc?.scrollTop||0,left:sc?.scrollLeft||0,focus:focus?{index:controls.indexOf(focus),attrs:[...focus.attributes].filter(x=>x.name.startsWith('data-')||x.name==='type').map(x=>[x.name,x.value]),row:focus.closest('[data-result-row]')?.dataset.attempt||'',name:focus.closest('[data-result-row]')?.dataset.name||'',start:focus.type==='search'?focus.selectionStart:null,end:focus.type==='search'?focus.selectionEnd:null}:null};});
+}
+export function restoreResultViewport(snapshot,root=document){
+ for(const box of root.querySelectorAll('[data-result-table]')){
+  const saved=snapshot.find(x=>x.key===box.dataset.resultTable);if(!saved)continue;
+  const sc=box.querySelector('.kd-result-scroll');if(sc){sc.scrollTop=saved.top;sc.scrollLeft=saved.left;}
+  const f=saved.focus;if(!f)continue;
+  const controls=[...box.querySelectorAll('input,select,button,summary')];
+  const candidates=controls.filter(el=>f.attrs.every(([k,v])=>el.getAttribute(k)===v)&&(el.closest('[data-result-row]')?.dataset.attempt||'')===f.row&&(el.closest('[data-result-row]')?.dataset.name||'')===f.name);
+  const target=candidates.length===1?candidates[0]:candidates.includes(controls[f.index])?controls[f.index]:null;
+  if(target&&!target.disabled){target.focus({preventScroll:true});if(f.start!==null&&target.type==='search')try{target.setSelectionRange(f.start,f.end);}catch{}}
+ }
+}
