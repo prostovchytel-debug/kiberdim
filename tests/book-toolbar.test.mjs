@@ -12,3 +12,14 @@ test('compact toolbar overrides full width fields and fullscreen preserves avail
  const css=readFileSync(new URL('../src/kd-book.css',import.meta.url),'utf8');
  assert.match(css,/select\[data-book-mode\]\{width:auto/);assert.match(css,/\.kd-book \.kd-book-stage\.is-zoomed\{overflow:auto\}/);assert.match(css,/flex:1 1 0;min-height:0;height:auto/);
 });
+
+test('thumbnail strip cannot determine width of the book grid or move the document',()=>{
+ const css=readFileSync(new URL('../src/kd-book.css',import.meta.url),'utf8');
+ const js=readFileSync(new URL('../src/kd-book.js',import.meta.url),'utf8');
+ assert.match(css,/\.kd-book\{width:100%;box-sizing:border-box;grid-template-columns:minmax\(0,1fr\)\}/);
+ assert.match(css,/\.kd-book \.kd-book-panel\{contain:inline-size;overflow:hidden\}/);
+ assert.match(css,/\.kd-book \.kd-book-thumbs\{[^}]*overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap/);
+ assert.match(css,/\.kd-book \.kd-book-paper\{margin:auto;flex:0 0 auto\}/);
+ assert.match(js,/list\.scrollLeft\+=/);
+ assert.doesNotMatch(js,/\.scrollIntoView\(/);
+});

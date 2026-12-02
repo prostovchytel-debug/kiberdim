@@ -76,7 +76,7 @@ function createBook(host,scope){
  void draw();
  }
  function groups(){const s=reader.querySelector('.kd-book-stage');return bookSpreads(pages,{double:bookDouble(s.clientWidth,s.clientHeight,mode),cover});}
- function go(n){if(!doc||!Number.isFinite(n))return;page=Math.max(1,Math.min(doc.numPages,Math.trunc(n)));save();void draw();}
+ function go(n){if(!doc||!Number.isFinite(n))return;page=Math.max(1,Math.min(doc.numPages,Math.trunc(n)));save();if(panel==='thumbs')paintThumbSelection(true);void draw();}
  function move(d){if(!doc)return;const g=groups(),i=bookSpreadIndex(g,page);if(g[i+d])go(g[i+d][0]);}
  async function canvasPage(n,scale,holder,token,thumbnail=false){
  const p=await doc.getPage(n);if(!alive||!doc||(thumbnail?token!==thumbVersion:token!==version))return;
@@ -99,12 +99,26 @@ function createBook(host,scope){
  try{await Promise.all(jobs);if(alive&&token===version){stage.scrollTop=0;stage.scrollLeft=0;}}catch(e){if(alive&&token===version&&e.name!=='RenderingCancelledException'){reader.querySelector('.kd-book-caption').textContent='Не вдалося відобразити сторінку. Спробуйте перейти до іншої або відкрити звичайний переглядач.';}}
  if(panel==='thumbs')paintThumbSelection();
  }
- function paintThumbSelection(){for(const b of reader.querySelectorAll('[data-book-jump]'))b.setAttribute('aria-current',String(Number(b.dataset.bookJump)===page));}
+ function paintThumbSelection(reveal=false){
+  const list=reader.querySelector('.kd-book-thumbs');if(!list)return;
+  const nums=groups()[bookSpreadIndex(groups(),page)]||[page];
+  let current;
+  for(const b of list.querySelectorAll('[data-book-jump]')){
+   const n=Number(b.dataset.bookJump);b.setAttribute('aria-current',n===page?'page':'false');
+   b.classList.toggle('is-in-spread',nums.includes(n));
+   if(n===page)current=b;
+  }
+  if(reveal&&current){
+   // Scroll only the thumbnail strip, never its ancestors or the document.
+   const a=list.getBoundingClientRect(),b=current.getBoundingClientRect();
+   if(b.left<a.left||b.right>a.right)list.scrollLeft+=b.left-a.left-(list.clientWidth-b.width)/2;
+  }
+ }
  function openPanel(kind){const p=reader.querySelector('.kd-book-panel');cancelThumbs();searchVersion++;panel=panel===kind?'':kind;p.hidden=!panel;for(const name of ['thumbs','search'])reader.querySelector('[data-book-action='+name+']').setAttribute('aria-pressed',String(panel===name));p.replaceChildren();if(!panel)return;
  if(panel==='search'){p.innerHTML='<form class="kd-book-search-form"><input name="query" type="search" required maxlength="100" placeholder="Знайти в документі" aria-label="Текст пошуку"><button type="submit">Знайти</button></form><p class="kd-book-search-status" role="status">Пошук у текстовому шарі PDF.</p><div class="kd-book-search-results"></div>';p.querySelector('input').focus();return;}
- const list=document.createElement('div');list.className='kd-book-thumbs';p.append(list);
+ const list=document.createElement('div');list.className='kd-book-thumbs';list.setAttribute('role','group');list.setAttribute('aria-label','Мініатюри сторінок');p.append(list);
  for(let n=1;n<=pages.length;n++){const b=document.createElement('button');b.type='button';b.dataset.bookJump=n;b.className='kd-book-thumb';b.innerHTML='<span class="kd-book-thumb-paper"></span><small>'+n+(bookmarks.has(n)?' ★':'')+'</small>';const d=pages[n-1],t=b.firstElementChild;t.style.aspectRatio=d.width+'/'+d.height;list.append(b);}
- paintThumbSelection();
+ paintThumbSelection(true);
  const token=thumbVersion;if(!('IntersectionObserver' in window))return;const io=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){const b=entry.target;io.unobserve(b);const n=Number(b.dataset.bookJump),holder=b.firstElementChild;if(token===thumbVersion&&doc)void canvasPage(n,Math.min(68/pages[n-1].width,86/pages[n-1].height),holder,token,true).catch(()=>{});}}, {root:list,rootMargin:'80px'});
  for(const b of list.children)io.observe(b);thumbObserver=io;
  }
