@@ -520,3 +520,57 @@ a.brand img.brand-full{width:104px;height:104px;object-fit:contain}.app-shell .b
  .entry:has(>header>.entry-nav) .welcome-art>img{left:15%;max-width:80%}
  .entry:has(>header>.entry-nav) .welcome h1{font-size:2.1rem}
 }
+
+/* Desktop welcome bee — balanced orbits */
+@media(min-width:851px){
+ .entry:has(>header>.entry-nav) .welcome-art{
+  --bee-height:265px;
+  --bee-width:305px;
+  --bee-center:46%;
+  --orbit-wide-height:183px;
+  --orbit-tall-height:225px;
+  height:var(--bee-height);
+ }
+ .entry:has(>header>.entry-nav) .welcome-art>img{
+  height:var(--bee-height);
+  width:var(--bee-width);
+  max-width:84%;
+  left:var(--bee-center);
+  top:50%;
+  transform:translate(-50%,-50%);
+ }
+ .entry:has(>header>.entry-nav) .welcome-art>.orbit.one{
+  width:82%;
+  max-width:410px;
+  height:var(--orbit-wide-height);
+  left:var(--bee-center);
+  top:50%;
+  transform:translate(-50%,-50%) rotate(-17deg);
+  border-color:#abc8ea;
+ }
+ .entry:has(>header>.entry-nav) .welcome-art>.orbit.two{
+  width:46%;
+  max-width:230px;
+  height:var(--orbit-tall-height);
+  left:var(--bee-center);
+  top:50%;
+  transform:translate(-50%,-50%) rotate(35deg);
+  border-color:#eccb76;
+ }
+ .entry:has(>header>.entry-nav) .welcome-art>.art-note{left:0;bottom:12px}
+ .entry:has(>header>.entry-nav) .welcome-art>.float-chip{right:0;top:32px}
+}
+@media(min-width:851px) and (max-height:820px){
+ .entry:has(>header>.entry-nav) .welcome-art{
+  --bee-height:220px;
+  --bee-width:255px;
+  --orbit-wide-height:151px;
+  --orbit-tall-height:187px;
+ }
+ .entry:has(>header>.entry-nav) .welcome-art>.art-note{bottom:8px}
+ .entry:has(>header>.entry-nav) .welcome-art>.float-chip{top:23px}
+}
+@media(min-width:851px) and (max-width:1100px){
+ .entry:has(>header>.entry-nav) .welcome-art>.float-chip{right:-2px;padding:7px 9px;font-size:.72rem}
+ .entry:has(>header>.entry-nav) .welcome-art>.art-note{font-size:.76rem}
+}
