@@ -1,6 +1,6 @@
 import {noticeBellMarkup,createNotificationUI} from './notification-center.js';
 import {renderTeacherHome,homeLaunchMarkup,eligibleHomeTests} from './teacher-home.js';
-import {installKDUI,showKDNotice} from './kd-ui.js';
+import {installKDUI,showKDNotice,confirmKD} from './kd-ui.js';
 import {bankCard,bankViewSwitch,bankPreviewMarkup} from './test-cards.js';
 import {installFilterPanels,countFacet,optionMarkup,normalFilterText} from './filter-panel.js';
 import {createPractice} from './practice-player.js';
@@ -43,6 +43,8 @@ const S={token:sessionStorage.getItem('kd-auth')||'',user:null,view:'entry',cata
 let pollBusy=false,timer=null;
 async function api(action,data={}){if(S.practice&&['answer','state','attemptStatus'].includes(action)&&data.attemptToken==='local-practice')return S.practice.request(action,data);const noIdentity=action==='practiceGet'||action==='lookup'||(action==='join'&&S.lookup?.mode==='diagnostic')||(['answer','state','attemptStatus'].includes(action)&&(S.play?.mode==='diagnostic'||sessionStorage.getItem('kd-attempt-mode')==='diagnostic'));const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',apikey:PUBLIC_KEY,...(S.token&&!noIdentity?{'x-kd-token':S.token}:{})},body:JSON.stringify({action,...data})});const b=await r.json();if(!r.ok){const e=Error(b.error||'Не вдалося виконати запит.');e.issues=b.issues;throw e;}return orderClassLists(action,b);}
 function toast(s,kind){showKDNotice($('#notice'),s,kind);}
+window.addEventListener('offline',()=>{if(S.user&&S.view!=='play')toast({title:'Інтернет-з’єднання втрачено',detail:'Серверні дії можуть бути недоступні. Не закривайте незбережені форми.'},'warning');});
+window.addEventListener('online',()=>{if(S.user&&S.view!=='play')toast({title:'З’єднання відновлено',detail:'Повторіть незавершені серверні дії. Зміни не надсилаються автоматично.'},'info');});
 function modal(content){$('#modal').innerHTML=`<button type="button" class="modal-close" data-act="closeModal" aria-label="Закрити вікно" title="Закрити (Esc)"><svg class="kd-close-hex" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false"><path class="kd-close-shape" d="M24 2 44.5 13.8V34.2L24 46 3.5 34.2V13.8Z" stroke-width="1.3" stroke-linejoin="round"/><path class="kd-close-cross" d="m17.5 17.5 13 13m0-13-13 13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><div class="modal-content">${content}</div>`;$('#modal').showModal();}
 const button=(text,act,cls='primary',attrs='')=>`<button class="${cls}" data-act="${act}" ${attrs}>${text}</button>`;
 const field=(label,body)=>`<label class="field"><span>${label}</span>${body}</label>`;
@@ -146,7 +148,7 @@ async function loadDashboard({home=false}={}){S.catalog=(await api('catalog')).i
 let routeReady=false,navigationId=0;
 const routeKey=()=>`kd-view:${S.user?.id||'guest'}`;
 function rememberRoute(){const view=S.view==='builder'?'tests':S.view;try{sessionStorage.setItem(routeKey(),view)}catch{}const details={materialId:S.view==='materials'?materialsUI.routeId():null,sessionId:S.view==='live'?S.live?.session?.id:null};const url=routeURL(location.href,view,details);if(S.view==='entry'&&new URLSearchParams(location.search).has('pin'))url.searchParams.set('pin',new URLSearchParams(location.search).get('pin'));if(url.href!==location.href)history.replaceState(null,'',url);}
-async function navigate(view,{fromHistory=false,materialId=null,sessionId=null}={}){const request=++navigationId;view=allowedView(view,S.user);if(S.user?.must_change)view='settings';if(S.edit&&S.view==='builder'&&view!=='builder'&&!confirm('Вийти з конструктора? Незбережені зміни буде втрачено.'))return;if(S.view==='rights'&&view!=='rights'&&!rightsUI.canLeave())return;if(S.view==='materials')await materialsUI.leave();if(request!==navigationId)return;if(S.view==='builder')builderUI.beforeNavigate();
+async function navigate(view,{fromHistory=false,materialId=null,sessionId=null}={}){const request=++navigationId;view=allowedView(view,S.user);if(S.user?.must_change)view='settings';if(S.edit&&S.view==='builder'&&view!=='builder'&&!await builderUI.canLeave()){if(fromHistory)rememberRoute();return false;}if(S.view==='rights'&&view!=='rights'&&!rightsUI.canLeave())return;if(S.view==='materials')await materialsUI.leave();if(request!==navigationId)return;if(S.view==='builder')builderUI.beforeNavigate();
  try{if(['home','tests','live','chart'].includes(view)){await loadDashboard({home:view==='home'});}if(view==='simulators')await simUI.load();if(view==='materials')await materialsUI.load();if(view==='catalog')S.catalog=(await api('catalog')).items;if(view==='journal')S.journal=await api('journal');if(view==='users')S.users=(await api('users')).users;
  if(request!==navigationId)return;S.view=view;S.filter='';S.bankSubject='';S.bankGrade='';S.bankTopic='';if(listStates[view])listStates[view]={};if(view==='live')S.live=sessionId?await api('sessionReport',{id:sessionId}):null;if(request!==navigationId)return;
  if(!fromHistory)history.pushState(null,'',routeURL(location.href,view,{materialId,sessionId}));if(view==='materials'&&materialId)await materialsUI.open(materialId);if(request!==navigationId)return;render();
@@ -163,7 +165,7 @@ case 'brand':if(S.view==='play')return;await navigate(S.user?'home':'entry');bre
 case 'loginToggle':S.loginMode=!S.loginMode;render();break;
 case 'resetLookup':S.lookup=null;render();break;
 case 'nav':await navigate(el.dataset.view);break;
-case 'logout':if(S.view==='rights'&&!rightsUI.canLeave())break;rightsUI.reset();if(S.view==='materials')await materialsUI.leave();materialsUI.reset();await api('logout');S.token='';S.user=null;S.homeMaterials=null;sessionStorage.removeItem('kd-auth');S.view='entry';S.loginMode=false;render();break;
+case 'logout':if(S.view==='builder'&&!await builderUI.canLeave())break;if(S.view==='rights'&&!rightsUI.canLeave())break;rightsUI.reset();if(S.view==='materials')await materialsUI.leave();materialsUI.reset();await api('logout');S.token='';S.user=null;S.homeMaterials=null;sessionStorage.removeItem('kd-auth');S.view='entry';S.loginMode=false;render();break;
 case 'homeRefresh':await navigate('home');break;
 case 'homeLaunch':modal(homeLaunchMarkup(S.tests));break;
 case 'homeLaunchChoose':{if(!eligibleHomeTests(S.tests).some(t=>t.id===id))throw Error('Тест недоступний для запуску.');$('#modal').close();await launchModal(id);break;}
@@ -197,8 +199,8 @@ case 'exportJournal':csv('kiberdim-journal.csv',[['Учень','Клас',...S.j
 case 'catalogEditLook':{if(S.user?.role!=='admin')break;const item=S.catalog.find(x=>x.id===id&&x.kind==='subject');if(item)modal(subjectEditor(item,h));break;}
 case 'newUser':userModal();break;
 case 'editUser':userModal(id);break;
-case 'resetUser':if(confirm('Створити новий тимчасовий пароль? Попередній перестане працювати.')){const r=await api('userReset',{id});modal(`<h2>Новий тимчасовий пароль</h2><p>Логін: <b>${h(r.login)}</b></p><code class="temporary">${h(r.temporaryPassword)}</code><p>Передайте користувачу. Після закриття пароль більше не відображатиметься.</p>`);}break;
-case 'blockUser':{const u=S.users.find(x=>x.id===id);if(confirm(u.blocked?'Відновити доступ?':'Призупинити доступ користувача?')){await api('userBlock',{id,blocked:!u.blocked});await navigate('users');}break;}
+case 'resetUser':if(await confirmKD({title:'Створити тимчасовий пароль?',detail:'Попередній пароль перестане працювати.',accept:'Створити пароль',danger:true})){const r=await api('userReset',{id});modal(`<h2>Новий тимчасовий пароль</h2><p>Логін: <b>${h(r.login)}</b></p><code class="temporary">${h(r.temporaryPassword)}</code><p>Передайте користувачу. Після закриття пароль більше не відображатиметься.</p>`);}break;
+case 'blockUser':{const u=S.users.find(x=>x.id===id);if(await confirmKD({title:u.blocked?'Відновити доступ?':'Призупинити доступ користувача?',detail:u.blocked?'Користувач знову зможе увійти.':'Користувач втратить доступ до кабінету.',accept:u.blocked?'Відновити':'Призупинити',danger:!u.blocked})){await api('userBlock',{id,blocked:!u.blocked});await navigate('users');}break;}
 case 'joinFromProfile':S.view='entry';S.loginMode=false;S.lookup=null;render();break;
 case 'choose':if(S.review||S.play.status!=='active')break;if(S.play.question.type==='single')S.draft=id;else S.draft=S.draft.includes(id)?S.draft.filter(x=>x!==id):[...S.draft,id];render();break;
 case 'moveUp':case 'moveDown':{if(S.review)break;const i=Number(el.dataset.index),j=i+(a==='moveUp'?-1:1);[S.draft[i],S.draft[j]]=[S.draft[j],S.draft[i]];render();break;}

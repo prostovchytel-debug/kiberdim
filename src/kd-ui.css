@@ -238,3 +238,30 @@ button.kd-nc-delete{flex:none;width:34px;height:34px;min-height:34px;padding:0;m
 @media(hover:hover) and (pointer:fine){button.kd-nc-clear-read:hover,button.kd-nc-delete:hover{background:#f7d9d5;border-color:#d99e98}}
 @media(max-width:600px){button.kd-nc-delete{width:44px;height:44px;min-height:44px}button.kd-nc-clear-read{min-height:44px}}
 @media(prefers-reduced-motion:reduce){button.kd-nc-clear-read,button.kd-nc-delete{transition:none}}
+
+/* KD UI: structured messages, save state and safe confirmations */
+#notice.kd-ui-notice[popover]{position:fixed;inset:auto auto max(24px,env(safe-area-inset-bottom)) 50%;margin:0;overflow:visible;transform:translateX(-50%);max-height:70vh}
+#notice.kd-ui-notice[popover]:not(:popover-open){display:none}
+#notice.kd-ui-notice[popover]:popover-open{display:flex}
+.kd-notice-close{border-radius:0;clip-path:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%);background:var(--kd-danger-bg);color:var(--kd-danger-ink)}
+.kd-notice-close:hover{background:#f7d9d5}
+.kd-save-state{--save-bg:var(--kd-blue-bg);--save-ink:var(--kd-blue-ink);display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;background:var(--save-bg);color:var(--save-ink);margin-bottom:8px;min-width:0}
+.kd-save-state[data-tone=success]{--save-bg:var(--kd-mint-bg);--save-ink:var(--kd-mint-ink)}
+.kd-save-state[data-tone=warning]{--save-bg:var(--kd-gold-bg);--save-ink:var(--kd-gold-ink)}
+.kd-save-state[data-tone=error]{--save-bg:var(--kd-danger-bg);--save-ink:var(--kd-danger-ink)}
+.kd-save-dot{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+.kd-save-state>span:last-child{display:grid;gap:3px;min-width:0}
+.kd-save-state strong{font-size:.82rem;line-height:1.3}
+.kd-save-state small{font-size:.72rem;line-height:1.35}
+dialog.kd-confirm-dialog{--notice-bg:var(--kd-blue-bg);--notice-ink:var(--kd-blue-ink);width:min(460px,calc(100vw - 32px));max-width:460px;max-height:85vh;padding:20px;border:1px solid var(--kd-line);border-radius:18px;background:white;color:var(--kd-ink);box-shadow:0 24px 80px #1c365c40;overflow:auto}
+dialog.kd-confirm-dialog::backdrop{background:#26385475;backdrop-filter:blur(2px)}
+.kd-confirm-dialog:has(.is-danger){--notice-bg:var(--kd-danger-bg);--notice-ink:var(--kd-danger-ink)}
+.kd-confirm-head{display:flex;align-items:center;gap:10px}
+.kd-confirm-head h2{margin:0;font-size:1.13rem;line-height:1.3}
+.kd-confirm-dialog p{color:var(--kd-muted);font-size:.88rem;line-height:1.5;margin:13px 0 18px}
+.kd-confirm-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;border-top:1px solid var(--kd-line);padding-top:12px}
+.kd-confirm-actions button{min-height:44px;border-radius:12px;padding:9px 14px;font-weight:700}
+button.kd-confirm-accept{background:var(--kd-primary);color:white;border:1px solid var(--kd-primary)}
+button.kd-confirm-accept.is-danger{background:var(--kd-danger-bg);color:var(--kd-danger-ink);border-color:var(--kd-danger-border)}
+.kd-confirm-actions button:focus-visible{outline:2px solid var(--kd-focus);outline-offset:3px}
+@media(max-width:600px){#notice.kd-ui-notice[popover]{bottom:max(12px,env(safe-area-inset-bottom))}.kd-save-state{padding:7px 8px}.kd-confirm-dialog{padding:16px!important}}

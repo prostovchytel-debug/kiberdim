@@ -71,13 +71,54 @@ export function noticeKind(message,explicit){
  if(/^(матеріал збережено|симулятор збережено|чернетку збережено|тест збережено|посилання скопійовано|пароль змінено|оформлення предмета збережено|редакцію затверджено|підтвердження зареєстровано|повідомлення передано адміністратору|теми об’єднано|тестування створено)/u.test(text))return 'success';
  return 'info';
 }
+// Structured transient messages; never infer successful persistence from connectivity.
+export function noticeContent(message,kind){
+ const tone=noticeKind(typeof message==='object'&&message!==null?message.title:message,kind);
+ const [icon,label]=noticeSpecs[tone];
+ return {tone,icon,label,title:String(typeof message==='object'&&message!==null?message.title||label:message??label),detail:String(typeof message==='object'&&message!==null?message.detail||'':'')};
+}
 let noticeTimer;
 export function showKDNotice(host,message,kind){
  if(!host)return;
- clearTimeout(noticeTimer);const tone=noticeKind(message,kind),[icon,label]=noticeSpecs[tone];
- host.classList.add('kd-ui-notice');host.dataset.kind=tone;host.setAttribute('role',tone==='error'?'alert':'status');host.setAttribute('aria-live',tone==='error'?'assertive':'polite');
+ clearTimeout(noticeTimer);const {tone,icon,title,detail}=noticeContent(message,kind);
+ host.classList.add('kd-ui-notice');host.dataset.kind=tone;host.setAttribute('role',tone==='error'?'alert':'status');host.setAttribute('aria-live',tone==='error'?'assertive':'polite');host.setAttribute('aria-atomic','true');
  const mark=document.createElement('span');mark.className='kd-notice-icon';mark.dataset.noticeIcon=icon;mark.setAttribute('aria-hidden','true');
- const content=document.createElement('div');content.className='kd-notice-copy';const title=document.createElement('strong');title.textContent=label;const text=document.createElement('span');text.textContent=String(message??'');content.append(title,text);
- const close=document.createElement('button');close.type='button';close.className='kd-notice-close';close.setAttribute('aria-label','Закрити сповіщення');close.textContent='×';close.onclick=()=>{clearTimeout(noticeTimer);host.classList.remove('show');};
- host.replaceChildren(mark,content,close);host.classList.add('show');noticeTimer=setTimeout(()=>host.classList.remove('show'),tone==='error'?10000:6500);
+ const content=document.createElement('div');content.className='kd-notice-copy';const heading=document.createElement('strong');heading.textContent=title;content.append(heading);if(detail){const text=document.createElement('span');text.textContent=detail;content.append(text);}
+ const hide=()=>{clearTimeout(noticeTimer);host.classList.remove('show');if(host.matches(':popover-open'))host.hidePopover();};
+ const close=document.createElement('button');close.type='button';close.className='kd-notice-close';close.setAttribute('aria-label','Закрити сповіщення');close.textContent='×';close.onclick=hide;
+ host.replaceChildren(mark,content,close);host.classList.add('show');
+ if(typeof host.showPopover==='function'){host.setAttribute('popover','manual');try{if(!host.matches(':popover-open'))host.showPopover();}catch{}}
+ // Errors remain until dismissed; other messages have a readable lifetime.
+ const schedule=()=>{clearTimeout(noticeTimer);if(tone!=='error')noticeTimer=setTimeout(hide,tone==='warning'?10000:6500);};
+ host.onpointerenter=()=>clearTimeout(noticeTimer);host.onpointerleave=schedule;host.onfocusin=()=>clearTimeout(noticeTimer);host.onfocusout=schedule;schedule();
+}
+export function editorSaveStatus({dirty=false,local=false,saving=false,offline=false,failed=false,serverAt=0,existing=false}={}){
+ if(saving)return {tone:'info',title:'Зберігаємо на сервері…',detail:local?'Локальна копія є на цьому пристрої.':'Не закривайте конструктор до завершення.'};
+ if(dirty){
+  if(failed||!local)return {tone:'error',title:local?'Не вдалося зберегти на сервері':'Локальна копія не збережена',detail:local?'Зміни є на цьому пристрої. Повторіть збереження.':'Не закривайте сторінку. Експортуйте JSON або збережіть на сервері.'};
+  if(offline)return {tone:'warning',title:'Без інтернету · локальна чернетка',detail:'Зміни на цьому пристрої. Після відновлення зв’язку збережіть тест.'};
+  return {tone:'warning',title:'Локальна чернетка',detail:'Зміни збережені в браузері, але ще не на сервері.'};
+ }
+ if(serverAt)return {tone:'success',title:'Збережено на сервері',detail:'Останнє підтверджене збереження: '+new Date(serverAt).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})};
+ if(existing)return {tone:'success',title:'Завантажено з сервера',detail:'Незбережених змін немає.'};
+ return {tone:'info',title:'Новий тест',detail:'Ще не збережено на сервері.'};
+}
+// Independent confirmation dialog; never replace a form's existing modal.
+let confirmPending=false;
+export function confirmKD({title='Підтвердити дію',detail='',accept='Підтвердити',danger=false}={}){
+ if(confirmPending)return Promise.resolve(false);
+ if(typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function')return Promise.resolve(window.confirm(title+'\n'+detail));
+ confirmPending=true;
+ return new Promise(resolve=>{
+  const previous=document.activeElement,dialog=document.createElement('dialog');dialog.className='kd-confirm-dialog';dialog.setAttribute('aria-labelledby','kd-confirm-title');dialog.setAttribute('aria-describedby','kd-confirm-detail');
+  const head=document.createElement('div');head.className='kd-confirm-head';const mark=document.createElement('span');mark.className='kd-notice-icon';mark.dataset.noticeIcon=danger?'warning':'info';mark.setAttribute('aria-hidden','true');
+  const heading=document.createElement('h2');heading.id='kd-confirm-title';heading.textContent=title;head.append(mark,heading);
+  const text=document.createElement('p');text.id='kd-confirm-detail';text.textContent=detail;
+  const actions=document.createElement('div');actions.className='kd-confirm-actions';
+  const no=document.createElement('button');no.type='button';no.className='outline kd-confirm-cancel';no.textContent='Скасувати';no.onclick=()=>dialog.close('no');
+  const yes=document.createElement('button');yes.type='button';yes.className='kd-confirm-accept '+(danger?'is-danger':'');yes.textContent=accept;yes.onclick=()=>dialog.close('yes');
+  actions.append(no,yes);dialog.append(head,text,actions);document.body.append(dialog);
+  dialog.addEventListener('close',()=>{const ok=dialog.returnValue==='yes';dialog.remove();confirmPending=false;if(previous?.isConnected)previous.focus({preventScroll:true});resolve(ok);},{once:true});
+  try{dialog.showModal();no.focus();}catch{dialog.remove();confirmPending=false;resolve(false);}
+ });
 }
