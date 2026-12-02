@@ -1,0 +1,78 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 518 >>
+stream
+0.07 0.13 0.27 rg 0 0 960 540 re f
+0.99 0.82 0.36 rg 48 476 55 6 re f
+BT /F1 18 Tf 0.72 0.80 0.96 rg 48 443 Td (PYTHON / DATA TYPES) Tj ET
+BT /F1 48 Tf 1 1 1 rg 48 345 Td (Hello, KD Slides!) Tj ET
+BT /F1 22 Tf 0.83 0.88 1 rg 48 290 Td (Try the pen, marker, laser pointer and fullscreen.) Tj ET
+0.16 0.25 0.49 rg 48 90 864 150 re f
+BT /F1 36 Tf 0.99 0.82 0.36 rg 72 155 Td (str     int     float) Tj ET
+BT /F1 14 Tf 0.72 0.80 0.96 rg 48 35 Td (KD SLIDES / DEMO) Tj ET
+BT /F1 16 Tf 0.99 0.82 0.36 rg 890 35 Td (1) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 482 >>
+stream
+0.07 0.13 0.27 rg 0 0 960 540 re f
+0.99 0.82 0.36 rg 48 476 55 6 re f
+BT /F1 18 Tf 0.72 0.80 0.96 rg 48 443 Td (PYTHON / EXAMPLE) Tj ET
+BT /F1 48 Tf 1 1 1 rg 48 345 Td (What will Python print?) Tj ET
+BT /F1 22 Tf 0.83 0.88 1 rg 48 290 Td (a = "5"    b = "5") Tj ET
+0.16 0.25 0.49 rg 48 90 864 150 re f
+BT /F1 36 Tf 0.99 0.82 0.36 rg 72 155 Td (print\(a + b\)) Tj ET
+BT /F1 14 Tf 0.72 0.80 0.96 rg 48 35 Td (KD SLIDES / DEMO) Tj ET
+BT /F1 16 Tf 0.99 0.82 0.36 rg 890 35 Td (2) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 960 540] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 488 >>
+stream
+0.07 0.13 0.27 rg 0 0 960 540 re f
+0.99 0.82 0.36 rg 48 476 55 6 re f
+BT /F1 18 Tf 0.72 0.80 0.96 rg 48 443 Td (PYTHON / ANSWER) Tj ET
+BT /F1 48 Tf 1 1 1 rg 48 345 Td (55) Tj ET
+BT /F1 22 Tf 0.83 0.88 1 rg 48 290 Td (Strings are joined together.) Tj ET
+0.16 0.25 0.49 rg 48 90 864 150 re f
+BT /F1 36 Tf 0.99 0.82 0.36 rg 72 155 Td (Try int\(a\) + int\(b\) instead.) Tj ET
+BT /F1 14 Tf 0.72 0.80 0.96 rg 48 35 Td (KD SLIDES / DEMO) Tj ET
+BT /F1 16 Tf 0.99 0.82 0.36 rg 890 35 Td (3) Tj ET
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000202 00000 n 
+0000000328 00000 n 
+0000000896 00000 n 
+0000001022 00000 n 
+0000001554 00000 n 
+0000001680 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+2218
+%%EOF
