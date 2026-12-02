@@ -732,3 +732,15 @@ a.brand img.brand-full{width:104px;height:104px;object-fit:contain}.app-shell .b
 @media(max-width:600px){.test-grid.kd-bank-grid{grid-template-columns:minmax(0,1fr);gap:10px}.test-grid.kd-bank-grid:not(.kd-bank-list)>article{max-width:none}.test-card.kd-bank-card{padding:13px;gap:10px}.kd-bank-list .kd-bank-card{grid-template-columns:minmax(0,1fr);gap:8px}.kd-bank-list .kd-bank-tags{justify-content:flex-start}.kd-bank-list .kd-bank-hex{width:35px;height:38px;flex-basis:35px}.kd-bank-list .kd-bank-metric{padding:6px 8px}.kd-bank-list .kd-bank-copy h3{font-size:.96rem}.kd-bank-actions>button,.kd-bank-more>summary{min-height:44px}.kd-bank-switch button{padding:6px 8px}.kd-bank-history-row{flex-wrap:wrap}}
 @media(max-width:350px){.kd-bank-metric{gap:4px;padding:7px 4px}.kd-bank-metric .kd-bank-icon{width:15px;height:15px}.kd-bank-actions>button .kd-bank-icon{width:15px;height:15px}}
 @media(prefers-reduced-motion:reduce){.kd-bank-card,.kd-bank-actions>button,.kd-bank-more>summary{transition:none}.kd-bank-menu{animation:none}.kd-bank-actions>button:hover{transform:none}}
+
+/* KD honeycomb dialog close */
+#modal>.modal-close{top:-56px;right:0;width:48px;height:48px;min-width:48px;min-height:48px;padding:0;border:0;border-radius:12px;background:transparent;color:#a83d3c;box-shadow:none;overflow:visible;cursor:pointer;transition:transform .18s ease,color .18s ease}
+#modal>.modal-close .kd-close-hex{display:block;width:48px;height:48px;pointer-events:none;overflow:visible;filter:drop-shadow(0 4px 7px #24365126);transition:filter .18s ease}
+#modal>.modal-close .kd-close-shape{fill:#ffe3df;stroke:#e7a19b;transition:fill .18s ease,stroke .18s ease}
+#modal>.modal-close:hover{background:transparent;color:#fff}
+#modal>.modal-close:hover .kd-close-shape{fill:#c34e48;stroke:#aa3d38}
+#modal>.modal-close:focus-visible{outline:3px solid #3451c6;outline-offset:3px}
+@media(hover:hover) and (pointer:fine){#modal>.modal-close:hover{transform:translateY(-2px)}#modal>.modal-close:hover .kd-close-hex{filter:drop-shadow(0 6px 10px #74352c40)}}
+#modal>.modal-close:active{transform:scale(.94)}
+@media(max-width:600px){#modal>.modal-close{right:2px}}
+@media(prefers-reduced-motion:reduce){#modal>.modal-close,#modal>.modal-close .kd-close-hex,#modal>.modal-close .kd-close-shape{transition:none}#modal>.modal-close:hover,#modal>.modal-close:active{transform:none}}
