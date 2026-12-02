@@ -84,7 +84,7 @@ export function showKDNotice(host,message,kind){
  host.classList.add('kd-ui-notice');host.dataset.kind=tone;host.setAttribute('role',tone==='error'?'alert':'status');host.setAttribute('aria-live',tone==='error'?'assertive':'polite');host.setAttribute('aria-atomic','true');
  const mark=document.createElement('span');mark.className='kd-notice-icon';mark.dataset.noticeIcon=icon;mark.setAttribute('aria-hidden','true');
  const content=document.createElement('div');content.className='kd-notice-copy';const heading=document.createElement('strong');heading.textContent=title;content.append(heading);if(detail){const text=document.createElement('span');text.textContent=detail;content.append(text);}
- const hide=()=>{clearTimeout(noticeTimer);host.classList.remove('show');if(host.matches(':popover-open'))host.hidePopover();};
+ const hide=()=>{clearTimeout(noticeTimer);host.classList.remove('show');if(typeof host.hidePopover==='function'){try{if(host.matches(':popover-open'))host.hidePopover();}catch{}}};
  const close=document.createElement('button');close.type='button';close.className='kd-notice-close';close.setAttribute('aria-label','Закрити сповіщення');close.textContent='×';close.onclick=hide;
  host.replaceChildren(mark,content,close);host.classList.add('show');
  if(typeof host.showPopover==='function'){host.setAttribute('popover','manual');try{if(!host.matches(':popover-open'))host.showPopover();}catch{}}
