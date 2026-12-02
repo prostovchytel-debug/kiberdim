@@ -45,5 +45,13 @@ test('external viewer offers full screen and explicit reopen for resetting zoom'
  assert.match(s,/Поточна сторінка звичайного переглядача може не зберегтися/);
  const css=readFileSync(new URL('../src/kd-book.css',import.meta.url),'utf8');
  assert.match(css,/\.kd-book:fullscreen\[data-viewer=original\]>\.kd-book-original iframe/);
- assert.match(css,/@container\(max-width:820px\)\{\s*\.kd-book \.kd-book-original\[data-layout\] iframe\{width:100%\}/);
+ assert.match(css,/\.kd-book \.kd-book-original\[data-layout=wide\] iframe\{width:100%\}/);
+});
+
+test('fallback portrait and landscape use height-based proportions without forced minimum widths',()=>{
+ const css=readFileSync(new URL('../src/kd-book.css',import.meta.url),'utf8');
+ assert.match(css,/\.kd-book \.kd-book-original\[data-layout=portrait\] iframe\{width:min\(100%,calc\(\(var\(--fallback-height\) - 48px\) \* \.7071 \+ 32px\)\)\}/);
+ assert.match(css,/\.kd-book \.kd-book-original\[data-layout=landscape\] iframe\{width:min\(100%,calc\(\(var\(--fallback-height\) - 48px\) \* 1\.4142 \+ 32px\)\)\}/);
+ assert.doesNotMatch(css,/min\(820px,100%\)|65%\)\)|80%\)\)/);
+ assert.doesNotMatch(css,/\.kd-book \.kd-book-original\[data-layout\] iframe\{width:100%\}/);
 });
