@@ -228,3 +228,13 @@ button.kd-nc-mark{width:32px;height:32px;min-height:32px;margin-top:4px;backgrou
 @media(hover:hover) and (pointer:fine){button.kd-notice-bell:hover{background:#dce6ff;transform:translateY(-1px)}button.kd-nc-row-main:hover .kd-nc-copy strong{color:var(--kd-primary)}button.kd-nc-mark:hover,button.kd-nc-icon-button:hover{background:#dce6ff}}
 @media(max-width:600px){button.kd-notice-bell{width:40px;height:40px;min-width:40px;min-height:40px;flex-basis:40px}.kd-notice-bell>svg{width:21px;height:21px}.kd-notification-content{gap:9px}.kd-nc-header h2{font-size:1.1rem}.kd-nc-tabs button{min-height:40px;font-size:.76rem}.kd-nc-tools{gap:5px}.kd-nc-read-all{min-height:40px!important}.kd-nc-row{padding:6px}.kd-nc-row-main{gap:7px!important}.kd-nc-row .kd-nc-hex{width:30px;height:32px}.kd-nc-row .kd-nc-hex svg{width:17px;height:17px}.kd-nc-copy strong{font-size:.85rem}.kd-nc-copy time{font-size:.68rem}.kd-nc-mark{width:36px!important;height:36px!important;min-height:36px!important}.kd-nc-list{max-height:48vh}}
 @media(prefers-reduced-motion:reduce){button.kd-notice-bell{transition:none}button.kd-notice-bell:hover{transform:none}}
+
+/* Read-only notification dismissal controls */
+.kd-nc-cleanup{display:flex;justify-content:flex-end;margin-top:-5px}
+button.kd-nc-clear-read,button.kd-nc-delete{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--kd-danger-border);background:var(--kd-danger-bg);color:var(--kd-danger-ink);border-radius:10px;box-shadow:none;font-weight:700;transition:background .18s,border-color .18s}
+button.kd-nc-clear-read{min-height:38px;padding:7px 10px;font-size:.78rem}
+button.kd-nc-delete{flex:none;width:34px;height:34px;min-height:34px;padding:0;margin-top:4px}
+.kd-nc-clear-read svg,.kd-nc-delete svg{width:17px;height:17px;flex:none;pointer-events:none}
+@media(hover:hover) and (pointer:fine){button.kd-nc-clear-read:hover,button.kd-nc-delete:hover{background:#f7d9d5;border-color:#d99e98}}
+@media(max-width:600px){button.kd-nc-delete{width:44px;height:44px;min-height:44px}button.kd-nc-clear-read{min-height:44px}}
+@media(prefers-reduced-motion:reduce){button.kd-nc-clear-read,button.kd-nc-delete{transition:none}}

@@ -42,6 +42,17 @@ Deno.serve(async(req:Request)=>{
    if(keys.length)await db('kd_notification_reads?on_conflict=user_id,event_key','POST',keys,'resolution=ignore-duplicates,return=minimal');
    return Response.json({items:await feed(u.id)},{headers:cors});
   }
+  if(action==='dismiss'||action==='dismissAllRead'){
+   await limit(u.id,'dismiss',120);
+   // Only existing read markers can be dismissed, always scoped to authenticated user.
+   let query='kd_notification_reads?user_id=eq.'+u.id+'&dismissed_at=is.null';
+   if(action==='dismiss'){
+    if(typeof b.key!=='string'||!/^(session|closed|work|assignment|result|material|announcement):[a-f0-9-]{36}$/.test(b.key))fail('Перевірте сповіщення.');
+    query+='&event_key=eq.'+encodeURIComponent(b.key);
+   }
+   await db(query,'PATCH',{dismissed_at:new Date().toISOString()},'return=minimal');
+   return Response.json({items:await feed(u.id)},{headers:cors});
+  }
   if(action==='publish'){
    if(u.role!=='admin')fail('Лише адміністратор.',403);await limit(u.id,'publish',10);
    const title=typeof b.title==='string'?b.title.trim():'',body=typeof b.body==='string'?b.body.trim():'';
