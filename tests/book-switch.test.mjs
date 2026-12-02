@@ -17,3 +17,19 @@ test('return removes fallback iframe and starts a new guarded loading cycle',()=
  assert.match(s,/const readerSignal=readerController.signal/);
  assert.doesNotMatch(s,/location\.reload\(/);
 });
+
+test('standard viewer places layout options in header, not inside the document',()=>{
+ const h=bookMarkup({id:'a',title:'PDF'},{url:'https://example.org/a.pdf'},null);
+ const header=h.slice(h.indexOf('class="kd-book-header"'),h.indexOf('class="kd-book-status"'));
+ assert.match(header,/class="kd-book-fallback-tools"[^>]*hidden/);
+ for(const layout of ['portrait','landscape','wide'])assert.ok(header.includes('data-book-action="fallback-'+layout+'"'));
+ const s=readFileSync(new URL('../src/kd-book.js',import.meta.url),'utf8');
+ assert.match(s,/function showOriginal\(reason=''\)/);
+ assert.match(s,/fallbackTools.hidden=!host.dataset.bookFallback;paintFallbackLayout\(\);msg\(reason\)/);
+ assert.match(s,/fallbackTools.hidden=true;host.dataset.viewer='book'/);
+ assert.doesNotMatch(s,/fallback\.append\(tools\)/);
+ assert.match(s,/fallbackLayout=layout;paintFallbackLayout\(\)/);
+ const css=readFileSync(new URL('../src/kd-book.css',import.meta.url),'utf8');
+ assert.match(css,/\.kd-book \.kd-book-original iframe\{[^}]*height:var\(--fallback-height\)/);
+ assert.match(css,/\.kd-book \.kd-book-header>\.kd-book-fallback-tools\{grid-column:2;grid-row:1/);
+});
