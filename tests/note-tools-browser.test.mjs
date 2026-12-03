@@ -22,8 +22,8 @@ try{
  q.setSelection(0,5,'user');document.querySelector('[data-note-palette=background]').click();pal=document.querySelector('.kd-colors-dialog[open]');pal.querySelector('[data-color-highlights] [data-note-color="#fff59d"]').click();await wait(30);check(q.getFormat(0,5).background==='#fff59d','highlight missing');
  q.setSelection(0,q.getLength()-1,'user');
  document.querySelector('[data-note-action=blocks]').click();
- const d=document.querySelector('dialog[open]');check(d,'block dialog missing');d.querySelector('[data-kind=formula]').click();d.querySelector('[data-block-palette=bg]').click();pal=document.querySelector('.kd-colors-dialog[open]');pal.querySelector('[data-color-table] [data-note-color="#dbeafe"]').click();await wait(30);check(d.querySelector('[data-block-palette=bg]').dataset.color==='#dbeafe','block palette missing');d.close('save');await wait(30);
- check(readRich(saved).ops.some(x=>x.attributes?.kdblock),'styled delta missing');
+ const d=document.querySelector('dialog[open]');check(d,'block dialog missing');d.querySelector('[data-kind=formula]').click();d.querySelector('[data-block-palette=bg]').click();pal=document.querySelector('.kd-colors-dialog[open]');pal.querySelector('[data-color-table] [data-note-color="#dbeafe"]').click();await wait(30);check(d.querySelector('[data-block-palette=bg]').dataset.color==='#dbeafe','block palette missing');d.querySelector('[value=save]').click();await wait(100);
+ check(readRich(saved).ops.some(x=>x.attributes?.kdblock),'styled delta missing: '+JSON.stringify(q.getContents().ops));
  check(richHTML(saved).includes('kd-note-block'),'styled rendering missing');
  q.setSelection(0,0,'user');document.querySelector('[data-note-action=symbols]').click();
  const s=document.querySelector('dialog[open]');s.querySelector('[data-symbol-query]').value='U+221E';s.querySelector('[data-symbol-query]').dispatchEvent(new Event('input'));s.querySelector('.kd-symbol-grid button').click();s.close('save');await wait(30);check(q.getText().startsWith('∞'),'symbol missing');
