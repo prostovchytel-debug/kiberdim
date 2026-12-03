@@ -46,3 +46,6 @@ await cp(mathRoot+'/mathlive.min.js','dist/vendor/mathlive/mathlive.min.js');
 await cp(mathRoot+'/fonts','dist/vendor/mathlive/fonts',{recursive:true});
 const mathLicense=(await readdir('node_modules/mathlive')).find(f=>/^license/i.test(f));
 if(mathLicense)await cp('node_modules/mathlive/'+mathLicense,'dist/vendor/mathlive/LICENSE.txt');
+
+import {build as bundle} from 'esbuild';
+await bundle({entryPoints:['scripts/kd-code-engine.js'],outfile:'dist/vendor/kd-code-engine.js',bundle:true,format:'esm',minify:true,legalComments:'linked',target:'es2022'});

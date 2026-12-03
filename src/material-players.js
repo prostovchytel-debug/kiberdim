@@ -1,3 +1,4 @@
+import {codeHTML} from './kd-code-ui.js';
 import {slidesMarkup} from './kd-slides.js';
 import {bookMarkup} from './kd-book.js';
 import {modeLabel} from './diagnostic-mode-ui.js';
@@ -37,7 +38,7 @@ export function blockHTML(b){const title=b.title?`<h3>${h(b.title)}</h3>`:'',tex
  case 'divider':return '<hr>';
  case 'heading':body=`<h2 id="mat-${h(b.id)}">${h(b.title||b.text)}</h2>`;break;
  case 'text':case 'info':body=title+text;break;
- case 'code':body=title+`<pre><code>${h(b.text)}</code></pre>`;break;
+ case 'code':body=title+codeHTML(b);break;
  case 'table':{const rows=b.text.split('\n').filter(Boolean).map(s=>s.split('\t'));body=title+`<div class="table-wrap"><table>${rows.map((r,i)=>`<tr>${r.map(c=>`<${i?'td':'th'}>${h(c)}</${i?'td':'th'}>`).join('')}</tr>`).join('')}</table></div>`;break;}
  case 'accordion':body=`<details><summary>${h(b.title||'Докладніше')}</summary>${text}</details>`;break;
  case 'image':case 'banner':body=title+imageButton(b.url,b.alt);break;

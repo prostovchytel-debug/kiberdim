@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci
-      - run: npm install --no-save --package-lock=false --omit=optional --ignore-scripts pdfjs-dist@6.5.438 mathlive@0.108.3
+      - run: npm install --no-save --package-lock=false --ignore-scripts pdfjs-dist@6.5.438 mathlive@0.108.3 codemirror@6.0.2 @codemirror/lang-python@6.2.1 @codemirror/lang-html@6.4.9 @codemirror/lang-css@6.3.1 @codemirror/lang-javascript@6.2.4 esbuild@0.25.9
       - run: npm test
       - run: npm run build
         env:
