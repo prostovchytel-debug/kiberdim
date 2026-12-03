@@ -16,7 +16,7 @@
 .kd-note-formula-entry{display:grid;gap:8px}.kd-note-formula-entry math-field{display:block;min-height:88px;max-width:100%;padding:12px;border:2px solid #b5c8ef;border-radius:12px;font-size:1.45rem;background:#fff;color:#17294a;overflow:auto}
 .kd-note-formula-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.kd-note-formula-actions label,.kd-block-settings .kd-block-check{display:flex;align-items:center;gap:6px}
 .kd-note-picker{display:grid;gap:8px}.kd-note-math-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;max-height:220px;overflow:auto;padding:2px}
-.kd-note-math-grid button{display:grid;align-content:center;justify-items:center;min-width:0;gap:6px;min-height:76px!important;overflow:auto}.kd-note-math-grid button span{max-width:100%;overflow:auto}.kd-note-math-grid small{font-size:.7rem;color:#526783}
+.kd-note-math-grid button{display:grid;align-content:center;justify-items:center;min-width:0;gap:6px;min-height:76px!important;overflow:auto}.kd-note-math-grid small{font-size:.7rem;color:#526783}
 .kd-note-dialog .mat-formula-preview{min-height:56px;margin:0;padding:12px;text-align:center;overflow:auto}.kd-symbol-controls{grid-template-columns:1fr 1fr}.kd-symbol-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(43px,1fr));gap:5px;max-height:42dvh;overflow:auto;padding:2px}
 .kd-symbol-grid button{font-size:1.25rem!important;min-height:42px!important;padding:4px!important}.kd-symbol-selected{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.kd-symbol-selected strong{font-size:1.3rem}.kd-symbol-selected span{font-size:.8rem;color:#526783}
 .kd-block-presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:6px}.kd-note-dialog .kd-block-presets button{font-weight:650;text-align:left;white-space:normal}
@@ -33,3 +33,23 @@
 
 .kd-note-dialog .kd-note-formula-actions button:focus-visible,.kd-note-dialog button:focus-visible,.kd-note-dialog input:focus-visible,.kd-note-dialog select:focus-visible{outline:2px solid #3451c6;outline-offset:2px}
 .kd-note-block .katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden}
+
+/* KD Formula: KaTeX builds superscripts from nested spans. Never clip those spans. */
+.kd-formula-dialog{width:min(880px,96vw)}.kd-formula-step{display:grid;gap:3px;color:#253b68}.kd-formula-step b{font-size:.9rem}.kd-formula-step small{font-size:.76rem;color:#526783}
+.kd-formula-dialog .kd-note-formula-entry math-field{min-height:76px;font-size:1.65rem;--caret-color:#3451c6;--selection-background-color:#dce7ff}
+.kd-formula-quick,.kd-formula-categories{display:flex;flex-wrap:wrap;gap:5px}.kd-formula-dialog .kd-formula-quick button{font-size:1.12rem;min-width:36px;padding:3px 8px;min-height:34px}.kd-formula-dialog .kd-formula-categories button{font-size:.75rem;padding:6px 9px;min-height:32px}.kd-formula-categories button[aria-pressed=true]{background:#e8efff!important;color:#2344ac!important}
+.kd-formula-dialog .kd-note-math-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));max-height:260px}
+.kd-formula-dialog .kd-note-math-grid button{min-height:100px!important;padding:8px!important;overflow:visible;grid-template-rows:minmax(54px,auto) auto}
+.kd-formula-dialog .kd-formula-example{width:100%;min-width:0;max-width:100%;display:flex;justify-content:center;align-items:center;overflow:auto;padding:8px 2px;box-sizing:border-box;font-size:1.45rem;color:#17294a}
+.kd-formula-dialog .kd-formula-example .katex-display{margin:0;flex:none}.kd-formula-dialog .kd-formula-example .katex span,.kd-formula-dialog .mat-formula-preview .katex span{max-width:none;overflow:visible}
+.kd-formula-dialog .kd-note-math-grid small{font-size:.78rem;color:#253b68;font-weight:600;text-align:center;white-space:normal}
+.kd-formula-dialog .mat-formula-preview{min-height:45px;font-size:1rem;color:#64748b}
+.kd-color-trigger{display:inline-flex!important;align-items:center;justify-content:center;gap:5px;min-width:46px;min-height:36px;padding:4px 7px!important;background:#fff!important;border:1px solid #cbd8ed!important;border-radius:8px;color:#253b68!important}
+.kd-color-trigger i,.kd-color-preview i{display:block;width:25px;height:25px;background:var(--note-swatch,#17294a);border:1px solid #aab9cd;border-radius:4px;box-sizing:border-box;flex:none}
+.kd-block-color{display:grid;gap:4px;font-size:.8rem;color:#43566f}.kd-block-color .kd-color-trigger{justify-content:space-between}
+.kd-colors-dialog{width:min(470px,96vw);max-width:96vw}.kd-colors-dialog h3{font-size:.82rem;margin:0 0 7px;color:#253b68}.kd-colors-dialog h3 small{font-weight:400;color:#64748b;font-size:.7rem}
+.kd-colors-dialog .kd-note-dialog-body{gap:13px}.kd-color-preview{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #dce5f3;background:#f7f9fd;border-radius:9px}.kd-color-preview i{width:36px;height:36px}.kd-color-preview div{flex:1;min-width:0;display:grid;gap:3px}.kd-color-preview b{font-size:.82rem}.kd-color-preview small{font-size:.72rem;color:#64748b}
+.kd-color-standard,.kd-color-table{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}.kd-colors-dialog button.kd-color-cell{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;min-width:0;min-height:0;padding:0;border:1px solid #17294a28;border-radius:5px;background:var(--note-swatch)!important;color:var(--note-check)!important;font-size:1rem;font-weight:800;line-height:1;box-shadow:none}
+.kd-colors-dialog button.kd-color-cell:hover,.kd-colors-dialog button.kd-color-cell:focus-visible{outline:2px solid #3451c6;outline-offset:1px;z-index:1}.kd-colors-dialog button.kd-color-cell[aria-pressed=true]{outline:2px solid #3451c6;outline-offset:1px}
+.kd-color-custom{border-top:1px solid #dce5f3;padding-top:8px;font-size:.8rem}.kd-color-custom summary{cursor:pointer;color:#3451c6;font-weight:650}.kd-color-custom>div{display:flex;align-items:end;gap:8px;margin-top:8px}.kd-color-custom label{flex:1}.kd-color-custom p{color:#a33d37;margin:4px 0 0}
+@media(max-width:600px){.kd-formula-dialog .kd-note-math-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:220px}.kd-formula-dialog .kd-formula-example{font-size:1.3rem}.kd-colors-dialog .kd-note-dialog-body{padding:9px;gap:10px}.kd-color-standard,.kd-color-table{gap:3px}.kd-colors-dialog button.kd-color-cell{border-radius:3px}}
