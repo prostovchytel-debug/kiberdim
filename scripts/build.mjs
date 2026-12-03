@@ -38,3 +38,11 @@ await mkdir('dist/vendor/pdfjs',{recursive:true});
 for(const f of ['pdf.mjs','pdf.worker.mjs'])await cp('node_modules/pdfjs-dist/legacy/build/'+f,'dist/vendor/pdfjs/'+f);
 for(const d of ['cmaps','standard_fonts','wasm'])await cp('node_modules/pdfjs-dist/'+d,'dist/vendor/pdfjs/'+d,{recursive:true});
 await cp('node_modules/pdfjs-dist/LICENSE','dist/vendor/pdfjs/LICENSE');
+
+// Locally hosted, pinned visual math editor; load on demand only.
+const mathRoot=(await readdir('node_modules/mathlive')).includes('mathlive.min.js')?'node_modules/mathlive':'node_modules/mathlive/dist';
+await mkdir('dist/vendor/mathlive',{recursive:true});
+await cp(mathRoot+'/mathlive.min.js','dist/vendor/mathlive/mathlive.min.js');
+await cp(mathRoot+'/fonts','dist/vendor/mathlive/fonts',{recursive:true});
+const mathLicense=(await readdir('node_modules/mathlive')).find(f=>/^license/i.test(f));
+if(mathLicense)await cp('node_modules/mathlive/'+mathLicense,'dist/vendor/mathlive/LICENSE.txt');
