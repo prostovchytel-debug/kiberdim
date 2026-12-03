@@ -1,0 +1,14 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {mkdtempSync,writeFileSync,rmSync,symlinkSync} from 'node:fs';import {tmpdir} from 'node:os';import {join,resolve} from 'node:path';import {spawnSync} from 'node:child_process';
+import {blockPaletteHTML} from '../src/material-block-palette.js';
+const chrome=[process.env.CHROME_BIN,'google-chrome','chromium','chromium-browser'].filter(Boolean).find(bin=>spawnSync(bin,['--version'],{encoding:'utf8',timeout:10000}).status===0);
+test('Chromium: block tiles fit narrow and desktop containers and preserve delegated actions',{skip:!chrome,timeout:35000},()=>{
+ const dir=mkdtempSync(join(tmpdir(),'kd-block-library-'));
+ try{
+  symlinkSync(resolve('src'),join(dir,'src'),'dir');
+  const script="const p=document.querySelector('.kd-block-library'),out=document.querySelector('#result');try{for(const w of [1200,850,480,340,280]){p.parentElement.style.width=w+'px';const r=p.getBoundingClientRect(),tiles=[...p.querySelectorAll('button')];if(tiles.length!==24)throw Error('count');for(const b of tiles){const t=b.getBoundingClientRect();if(t.left<r.left-1||t.right>r.right+1||t.height<44||b.scrollWidth>b.clientWidth+2)throw Error('overflow '+w+' '+b.textContent+' '+b.scrollWidth+'/'+b.clientWidth);}}let hits=[];p.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)hits.push([b.dataset.type,b.dataset.codeLanguage]);});for(const b of p.querySelectorAll('button'))b.querySelector('path').dispatchEvent(new MouseEvent('click',{bubbles:true}));if(hits.length!==24||!hits.some(x=>x[0]==='code'&&x[1]==='python'))throw Error('delegation');out.textContent='PASS';}catch(e){out.textContent='FAIL: '+e.message;}";
+  const file=join(dir,'test.html');writeFileSync(file,'<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="./src/style.css"><link rel="stylesheet" href="./src/kd-ui.css"><link rel="stylesheet" href="./src/materials.css"></head><body><output id="result">PENDING</output><div class="mat-editor">'+blockPaletteHTML()+'</div><script>'+script+'</script></body></html>');
+  const r=spawnSync(chrome,['--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--window-size=1440,900','--dump-dom','file://'+file],{encoding:'utf8',timeout:25000,maxBuffer:8*1024*1024});
+  assert.equal(r.status,0,r.stderr?.slice(-1500));assert.match(r.stdout,/<output id="result">PASS<\/output>/,r.stdout.match(/<output id="result">[^<]*<\/output>/)?.[0]||'No result');
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
