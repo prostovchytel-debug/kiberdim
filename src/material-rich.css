@@ -30,3 +30,6 @@
 .kd-note-block p:last-child,.kd-block-preview p:last-child{margin-bottom:0}.kd-note-block .katex,.mat-rich-field .ql-editor .ql-formula{max-width:100%;overflow-x:auto;vertical-align:middle}
 @media(max-width:600px){.kd-note-dialog{max-height:94dvh;width:96vw}.kd-note-dialog header,.kd-note-dialog footer,.kd-note-dialog-body{padding:9px}.kd-note-math-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:190px}.kd-block-settings{grid-template-columns:repeat(2,minmax(0,1fr))}.kd-symbol-controls{grid-template-columns:1fr}.kd-note-dialog .kd-note-formula-actions button{min-height:40px}}
 @media print{.kd-note-block{print-color-adjust:exact;break-inside:avoid}}
+
+.kd-note-dialog .kd-note-formula-actions button:focus-visible,.kd-note-dialog button:focus-visible,.kd-note-dialog input:focus-visible,.kd-note-dialog select:focus-visible{outline:2px solid #3451c6;outline-offset:2px}
+.kd-note-block .katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden}
