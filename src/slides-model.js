@@ -7,8 +7,10 @@ export function pointDistance(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,t=dx||dy?Math.m
 export function hitStroke(stroke,p,r=.025){return stroke.points.some((a,i)=>pointDistance(p,a,stroke.points[i+1]||a)<=r);}
 export function elapsedLabel(ms){const s=Math.max(0,Math.floor(ms/1000));return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');}
 
-export function slideReadingMode(choice,portrait,fullscreen){
- return ['fit','width','read'].includes(choice)?choice:portrait&&!fullscreen?'read':'fit';
+export function slideReadingMode(choice,portrait,fullscreen,compact=true){
+ if(!compact)return 'fit';
+ if(['fit','width','read'].includes(choice))return choice;
+ return fullscreen?'fit':portrait?'read':'width';
 }
 export function slideReadingFit(w,h,availableW,availableH,mode='fit',zoom=1){
  if(mode==='fit')return slideFit(w,h,availableW,availableH,zoom);

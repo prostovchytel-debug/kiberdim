@@ -19,7 +19,7 @@ test('mobile stage follows actual slide ratio and fullscreen bypasses the inline
 test('portrait reading is larger than width fit and auto landscape/fullscreen fits',()=>{
  const w=320,h=270,fit=slideReadingFit(1600,900,w,h,'fit'),width=slideReadingFit(1600,900,w,h,'width'),read=slideReadingFit(1600,900,w,h,'read');
  assert.ok(Math.abs(fit.width-320)<.001);assert.equal(width.width,320);assert.equal(read.width,480);assert.equal(read.height,270);
- assert.equal(slideReadingMode('auto',true,false),'read');assert.equal(slideReadingMode('auto',true,true),'fit');assert.equal(slideReadingMode('auto',false,false),'fit');assert.equal(slideReadingMode('width',true,true),'width');
+ assert.equal(slideReadingMode('auto',true,false),'read');assert.equal(slideReadingMode('auto',true,true),'fit');assert.equal(slideReadingMode('auto',false,false),'width');assert.equal(slideReadingMode('auto',false,false,false),'fit');assert.equal(slideReadingMode('width',true,true),'width');
  const vertical=slideReadingFit(900,1600,w,200,'width');assert.equal(vertical.width,320);assert.ok(vertical.height>200);
 });
 test('mobile fit control is directly accessible and panning is not treated as page swipe',async()=>{
@@ -27,4 +27,14 @@ test('mobile fit control is directly accessible and panning is not treated as pa
  const {readFileSync}=await import('node:fs');const js=readFileSync(new URL('../src/kd-slides.js',import.meta.url),'utf8'),css=readFileSync(new URL('../src/kd-slides.css',import.meta.url),'utf8');
  assert.match(js,/stage.dataset.canPan!=='true'/);assert.match(js,/stage.scrollLeft=0;stage.scrollTop=0/);
  assert.match(css,/\.kd-slides \.kd-slides-stage\.is-zoomed\{overflow:auto/);assert.match(css,/touch-action:pan-x pan-y pinch-zoom/);
+});
+
+test('landscape inline fills the available width without a viewport height cap, fullscreen fits',async()=>{
+ const h=slidesControls(),foot=h.slice(h.indexOf('class="kd-slides-foot"'));
+ assert.ok(foot.includes('data-slides-action="reading-mode"'));assert.doesNotMatch(h,/class="kd-slides-mobile-reading"/);
+ assert.equal(slideReadingMode('auto',false,false,true),'width');assert.equal(slideReadingMode('auto',false,true,true),'fit');
+ const r=slideReadingFit(1600,900,740,170,'width');assert.equal(r.width,740);assert.ok(r.height>170);
+ const {readFileSync}=await import('node:fs');const css=readFileSync(new URL('../src/kd-slides.css',import.meta.url),'utf8');
+ assert.match(css,/\.kd-slides:not\(:fullscreen\):not\(\.kd-slides-expanded\) \.kd-slides-stage\{height:auto;max-height:none;aspect-ratio:var\(--kd-slides-page-ratio/);
+ assert.match(css,/\.kd-slides \.kd-slides-quick \[data-slides-action=reading-mode\]\{display:inline-flex/);
 });

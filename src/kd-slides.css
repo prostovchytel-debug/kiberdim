@@ -124,3 +124,41 @@
 @media(orientation:landscape) and (max-height:500px){
  .kd-slides:fullscreen .kd-slides-mobile-reading,.kd-slides.kd-slides-expanded .kd-slides-mobile-reading{display:none}
 }
+
+/* Inline mobile landscape uses the natural slide height. Only the presentation
+   fullscreen is constrained to the remaining viewport height. */
+.kd-slides .kd-slides-quick [data-slides-action=reading-mode]{display:none}
+.kd-slides .kd-slides-rotate-hint{display:none}
+@container(max-width:850px){
+ .kd-slides .kd-slides-quick [data-slides-action=reading-mode]{display:inline-flex;font-weight:650}
+ .kd-slides .kd-slides-quick [data-slides-action=reading-mode][aria-pressed=true]{background:#fff0c8;color:#684807;border-color:#e4bf62}
+ .kd-slides .kd-slides-quick [data-slides-action=reading-mode] svg{flex:none}
+ .kd-slides .kd-slides-quick .kd-slides-more span{display:none}
+ .kd-slides .kd-slides-stage{min-height:0}
+ .kd-slides .kd-slides-rotate-hint{grid-column:1/-1;grid-row:6;justify-content:center}
+}
+@media(orientation:landscape){
+ @container(max-width:850px){
+  .kd-slides:not(:fullscreen):not(.kd-slides-expanded) .kd-slides-stage{height:auto;max-height:none;aspect-ratio:var(--kd-slides-page-ratio,var(--kd-slides-ratio,16/9));padding:4px}
+  .kd-slides:not(:fullscreen):not(.kd-slides-expanded)[data-reading-mode=read] .kd-slides-stage{aspect-ratio:var(--kd-slides-reading-ratio,16/13.5)}
+ }
+}
+@media(orientation:portrait) and (max-width:850px){
+ .kd-slides[data-wide-slide=true][data-tools-open=true]:not(:fullscreen):not(.kd-slides-expanded) .kd-slides-rotate-hint{display:flex}
+ .kd-slides:not([data-tools-open=true]) .kd-slides-rotate-hint{display:none}
+}
+@container(max-width:480px){
+ .kd-slides .kd-slides-quick [data-slides-action=reading-mode] span{display:none}
+ .kd-slides .kd-slides-quick{gap:3px}
+ .kd-slides .kd-slides-quick button{min-width:36px;padding:4px 5px}
+}
+@container(max-width:300px){
+ .kd-slides .kd-slides-foot{grid-template-columns:minmax(0,1fr)}
+ .kd-slides .kd-slides-nav{grid-column:1;grid-row:2;justify-self:center}
+ .kd-slides .kd-slides-quick{grid-column:1;grid-row:3;justify-self:center}
+ .kd-slides .kd-slides-tools{grid-row:4}
+ .kd-slides .kd-slides-zoom{grid-row:5}
+ .kd-slides .kd-slides-colors{grid-row:6}
+ .kd-slides .kd-slides-rotate-hint{grid-row:7}
+}
+.kd-slides:fullscreen .kd-slides-stage,.kd-slides.kd-slides-expanded .kd-slides-stage{height:auto;max-height:none;min-height:0;aspect-ratio:auto;flex:1 1 0;padding:0}
