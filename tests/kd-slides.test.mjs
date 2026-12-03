@@ -3,3 +3,15 @@ test('slide geometry respects aspect ratio and both axes',()=>{for(const [w,h] o
 test('annotation hit testing and timer',()=>{const stroke={points:[{x:.1,y:.1},{x:.9,y:.9}]};assert.ok(hitStroke(stroke,{x:.5,y:.5}));assert.ok(!hitStroke(stroke,{x:.1,y:.9}));assert.equal(elapsedLabel(3661000),'01:01:01');});
 test('PDF presentation uses KD Slides; original embed is retained',()=>{const b={type:'presentation',id:'a',url:'https://example.org/slides.pdf',title:'<Test>'};const h=blockHTML(b);assert.match(h,/class="kd-slides"/);assert.match(h,/data-slides-url="https:\/\/example.org\/slides.pdf"/);assert.match(h,/data-slides-fallback="https:\/\/example.org\/slides.pdf"/);assert.ok(!h.includes('<Test>'));assert.equal(playerSource(b.url,b.type).url,b.url);const native='https://docs.google.com/presentation/d/native123/edit';assert.equal(slidesSource(native,null,null),'https://docs.google.com/presentation/d/native123/export/pdf');assert.equal(slidesSource('https://evil.org/?html=1',null,null),'');assert.match(blockHTML({...b,url:native}),/data-slides-fallback="https:\/\/docs.google.com\/presentation\/d\/native123\/preview"/);});
 test('native controls have accessible names and no external iframe in initial markup',()=>{const h=slidesControls();for(const a of ['prev','next','thumbs','pen','marker','laser','focus','erase','undo','clear','black','fit','timer'])assert.ok(h.includes('data-slides-action="'+a+'"'));assert.match(h,/aria-label="Номер слайда"/);assert.doesNotMatch(slidesMarkup({id:'a',url:'https://example.org/a.pdf'},null,null),/<iframe/);});
+
+test('compact mobile controls retain all desktop tools behind a named disclosure',()=>{
+ const h=slidesControls();assert.match(h,/data-slides-action="tools" aria-expanded="false" aria-label="Інструменти та масштаб"/);assert.match(h,/class="kd-slides-quick"[^]*data-slides-action="thumbs"[^]*data-slides-action="tools"[^]*class="kd-slides-tools"/);
+});
+test('mobile stage follows actual slide ratio and fullscreen bypasses the inline cap',async()=>{
+ const {readFileSync}=await import('node:fs');const css=readFileSync(new URL('../src/kd-slides.css',import.meta.url),'utf8'),js=readFileSync(new URL('../src/kd-slides.js',import.meta.url),'utf8');
+ assert.match(css,/aspect-ratio:var\(--kd-slides-page-ratio,var\(--kd-slides-ratio,16\/9\)\)/);
+ assert.match(js,/stage.style.setProperty\('--kd-slides-page-ratio',v.width\+' \/ '\+v.height\)/);
+ assert.match(css,/\.kd-slides:not\(\[data-tools-open=true\]\) \.kd-slides-tools/);
+ assert.match(css,/max-height:none;min-height:0;aspect-ratio:auto;flex:1 1 0/);
+ assert.match(js,/setAttribute\('aria-expanded',String\(toolsOpen\)\)/);
+});

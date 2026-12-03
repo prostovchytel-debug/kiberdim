@@ -36,3 +36,56 @@
 @container(max-width:850px){.kd-slides-foot{grid-template-columns:1fr auto}.kd-slides-tools{grid-column:1/-1;grid-row:3}.kd-slides-zoom{grid-column:2;grid-row:2}.kd-slides[data-teacher=true] .kd-slides-view{grid-template-columns:minmax(0,1fr)}.kd-slides-teacher{grid-column:1/-1}.kd-slides-next{max-width:220px}.kd-slides-stage{height:clamp(230px,65svh,650px)}}
 @container(max-width:450px){.kd-slides-head{gap:3px;padding:4px}.kd-slides-head-actions{gap:3px}.kd-slides-head .kd-slides-show span{display:none}.kd-slides button{min-width:36px;min-height:40px;padding:4px 6px}.kd-slides-tools{gap:4px}.kd-slides .kd-slides-nav input{width:44px}.kd-slides-foot{padding:4px;gap:4px}.kd-slides-stage{padding:5px}}
 @media print{.kd-slides{display:none!important}}
+
+/* Mobile-first reading: actual PDF page ratio, no tall empty stage. */
+.kd-slides-actions,.kd-slides-quick{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0}
+.kd-slides-actions{flex-wrap:wrap}
+.kd-slides .kd-slides-more{display:none}
+.kd-slides-stage:not(.is-zoomed) .kd-slides-paper:not([data-tool]:not([data-tool=""])){touch-action:pan-y pinch-zoom}
+@container(max-width:850px){
+ .kd-slides .kd-slides-stage{width:100%;height:auto;min-height:0;max-height:65svh;aspect-ratio:var(--kd-slides-page-ratio,var(--kd-slides-ratio,16/9));padding:4px}
+ .kd-slides .kd-slides-foot{grid-template-columns:minmax(0,1fr) auto;gap:4px 6px;padding:5px 6px}
+ .kd-slides .kd-slides-actions{display:contents}
+ .kd-slides .kd-slides-nav{grid-column:1;grid-row:2;justify-self:start}
+ .kd-slides .kd-slides-quick{grid-column:2;grid-row:2;justify-self:end}
+ .kd-slides .kd-slides-more{display:inline-flex}
+ .kd-slides .kd-slides-tools{grid-column:1/-1;grid-row:3;justify-content:center;flex-wrap:wrap;gap:5px;padding-top:3px}
+ .kd-slides .kd-slides-zoom{grid-column:1/-1;grid-row:4;justify-content:center}
+ .kd-slides .kd-slides-colors{grid-column:1/-1;grid-row:5}
+ .kd-slides:not([data-tools-open=true]) .kd-slides-tools,.kd-slides:not([data-tools-open=true]) .kd-slides-zoom,.kd-slides:not([data-tools-open=true]) .kd-slides-colors{display:none}
+ .kd-slides .kd-slides-more[aria-expanded=true]{background:#fff0c8;border-color:#e4bf62;color:#684807}
+ .kd-slides .kd-slides-foot button{min-height:40px}
+ .kd-slides .kd-slides-thumbs button{flex-basis:88px;width:88px}
+ .kd-slides .kd-slides-thumbs button>span{width:78px;height:48px}
+ .kd-slides .kd-slides-head-actions{flex-wrap:wrap;justify-content:flex-end}
+ .kd-slides .kd-slides-brand{flex:none}
+}
+@container(max-width:390px){
+ .kd-slides .kd-slides-head{padding:4px 5px;gap:4px}
+ .kd-slides .kd-slides-brand{font-size:.9rem;gap:3px}
+ .kd-slides .kd-slides-brand svg{width:20px;height:20px}
+ .kd-slides .kd-slides-head-actions{gap:3px}
+ .kd-slides .kd-slides-head button{min-width:33px;min-height:38px;padding:4px 5px;font-size:.7rem}
+ .kd-slides .kd-slides-foot{padding:4px;gap:4px}
+ .kd-slides .kd-slides-nav,.kd-slides .kd-slides-quick{gap:3px}
+ .kd-slides .kd-slides-nav input{width:42px;min-height:40px;box-sizing:border-box}
+ .kd-slides .kd-slides-nav label{font-size:.72rem;gap:3px}
+ .kd-slides .kd-slides-foot button{min-width:36px;padding:4px 6px}
+ .kd-slides .kd-slides-more span{display:none}
+}
+@container(max-width:300px){
+ .kd-slides .kd-slides-head{flex-wrap:wrap}
+ .kd-slides .kd-slides-head-actions{justify-content:flex-start}
+ .kd-slides .kd-slides-nav input{width:34px}
+ .kd-slides .kd-slides-foot button{min-width:32px;padding:3px}
+}
+/* Presentation mode uses the whole viewport, not the inline aspect-ratio cap. */
+.kd-slides:fullscreen .kd-slides-stage,.kd-slides.kd-slides-expanded .kd-slides-stage{height:auto;max-height:none;min-height:0;aspect-ratio:auto;flex:1 1 0;padding:0}
+.kd-slides:fullscreen .kd-slides-foot,.kd-slides.kd-slides-expanded .kd-slides-foot{flex:none}
+.kd-slides:fullscreen .kd-slides-thumbs,.kd-slides.kd-slides-expanded .kd-slides-thumbs{flex:none}
+@media(max-height:500px) and (orientation:landscape){
+ .kd-slides:fullscreen .kd-slides-head,.kd-slides.kd-slides-expanded .kd-slides-head{padding:2px 5px}
+ .kd-slides:fullscreen .kd-slides-foot,.kd-slides.kd-slides-expanded .kd-slides-foot{padding:3px 5px;gap:3px}
+ .kd-slides:fullscreen .kd-slides-tools,.kd-slides.kd-slides-expanded .kd-slides-tools{max-height:80px;overflow-y:auto}
+ .kd-slides:fullscreen .kd-slides-thumbs,.kd-slides.kd-slides-expanded .kd-slides-thumbs{max-height:65px}
+}
