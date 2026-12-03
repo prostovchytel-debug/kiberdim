@@ -1,0 +1,27 @@
+
+/* Shared KD Colors, independent of the notes editor and player styles. */
+dialog.kd-colors-dialog{box-sizing:border-box;width:min(470px,96vw);max-width:96vw;max-height:94dvh;padding:0;overflow:auto;border:1px solid #cbd8ed;border-radius:16px;background:#fff;color:#17294a;font:inherit;position:fixed;inset:0;margin:auto;box-shadow:0 18px 60px #15274445;z-index:10010}
+dialog.kd-colors-dialog::backdrop{background:#17294a66}
+.kd-colors-dialog form{margin:0;min-width:0}.kd-colors-dialog [hidden]{display:none!important}
+.kd-colors-dialog header,.kd-colors-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:#f0f5ff;flex-wrap:wrap}
+.kd-colors-dialog header h2{margin:0;font-size:1.2rem;color:#17294a}.kd-colors-dialog header p{margin:4px 0 0;font-size:.78rem;color:#62748a}
+.kd-colors-dialog footer{justify-content:flex-end}.kd-colors-dialog .kd-note-dialog-body{display:grid;padding:12px 16px;gap:13px}
+.kd-colors-dialog button:not(.kd-color-cell){min-height:36px;border:1px solid #cbd8ed;border-radius:9px;background:#fff;color:#253b68;padding:5px 10px;font-size:.8rem;cursor:pointer;box-shadow:none}
+.kd-colors-dialog button.kd-note-close{width:40px;height:40px;background:#fff1c7;color:#684807;border-color:#e7c66f;font-size:1.5rem;padding:0}
+.kd-colors-dialog input{box-sizing:border-box;width:100%;min-width:0;padding:8px;background:#fff;color:#17294a;border:1px solid #cbd8ed;border-radius:8px;font:inherit}
+.kd-colors-dialog label{display:grid;gap:4px;color:#43566f;font-size:.8rem}
+.kd-color-trigger{display:inline-flex!important;align-items:center;justify-content:center;gap:5px;min-width:46px;min-height:36px;padding:4px 7px!important;background:#fff!important;border:1px solid #cbd8ed!important;border-radius:8px;color:#253b68!important}
+.kd-color-trigger i,.kd-color-preview i{display:block;width:25px;height:25px;background:var(--note-swatch,#17294a);border:1px solid #aab9cd;border-radius:4px;box-sizing:border-box;flex:none}
+.kd-block-color{display:grid;gap:4px;font-size:.8rem;color:#43566f}.kd-block-color .kd-color-trigger{justify-content:space-between}
+.kd-colors-dialog{width:min(470px,96vw);max-width:96vw}.kd-colors-dialog h3{font-size:.82rem;margin:0 0 7px;color:#253b68}.kd-colors-dialog h3 small{font-weight:400;color:#64748b;font-size:.7rem}
+.kd-colors-dialog .kd-note-dialog-body{gap:13px}.kd-color-preview{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #dce5f3;background:#f7f9fd;border-radius:9px}.kd-color-preview i{width:36px;height:36px}.kd-color-preview div{flex:1;min-width:0;display:grid;gap:3px}.kd-color-preview b{font-size:.82rem}.kd-color-preview small{font-size:.72rem;color:#64748b}
+.kd-color-standard,.kd-color-table{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}.kd-colors-dialog button.kd-color-cell{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;min-width:0;min-height:0;padding:0;border:1px solid #17294a28;border-radius:5px;background:var(--note-swatch)!important;color:var(--note-check)!important;font-size:1rem;font-weight:800;line-height:1;box-shadow:none}
+.kd-colors-dialog button.kd-color-cell:hover,.kd-colors-dialog button.kd-color-cell:focus-visible{outline:2px solid #3451c6;outline-offset:1px;z-index:1}.kd-colors-dialog button.kd-color-cell[aria-pressed=true]{outline:2px solid #3451c6;outline-offset:1px}
+.kd-color-custom{border-top:1px solid #dce5f3;padding-top:8px;font-size:.8rem}.kd-color-custom summary{cursor:pointer;color:#3451c6;font-weight:650}.kd-color-custom>div{display:flex;align-items:end;gap:8px;margin-top:8px}.kd-color-custom label{flex:1}.kd-color-custom p{color:#a33d37;margin:4px 0 0}
+
+.kd-theme-color select[hidden]{display:none!important}.kd-theme-color .kd-theme-trigger{width:100%;justify-content:flex-start}.kd-theme-trigger span:last-child{margin-left:auto}
+.kd-colors-dialog .kd-color-presets{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.kd-colors-dialog .kd-color-presets button.kd-color-cell{aspect-ratio:auto;min-height:48px;background:#fff!important;color:#17294a!important;gap:5px;padding:6px;flex-direction:column;font-size:.72rem;font-weight:600}
+.kd-color-presets .kd-color-cell i{display:block;width:25px;height:25px;border:1px solid #9eabc3;border-radius:5px}
+@media(max-width:600px){.kd-colors-dialog .kd-note-dialog-body{padding:9px;gap:10px}.kd-color-standard,.kd-color-table{gap:3px}.kd-colors-dialog button.kd-color-cell{border-radius:3px}}
+@media(max-height:500px) and (orientation:landscape){dialog.kd-colors-dialog{width:min(470px,96vw);max-height:96dvh}.kd-colors-dialog header,.kd-colors-dialog footer{padding:5px 10px}.kd-colors-dialog .kd-note-dialog-body{padding:8px;gap:8px}.kd-colors-dialog .kd-color-table,.kd-colors-dialog .kd-color-standard{grid-template-columns:repeat(12,minmax(0,1fr))}.kd-colors-dialog .kd-color-presets{grid-template-columns:repeat(3,minmax(0,1fr))}}

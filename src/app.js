@@ -1,3 +1,5 @@
+import {installThemeColors} from './note-colors.js';
+import {COLORS as KD_THEME_COLORS} from './simulator-appearance.js';
 import {mountSlides,disposeSlides} from './kd-slides.js';
 import {mountBooks,disposeBooks} from './kd-book.js';
 import {resultStatsMarkup,percentMarkup,markMarkup,rowAttrs,selectionCell,selectionHeader,sortHeader,resultTools,mountResultTables,setResultTableOwner,selectedResultIds,captureResultViewport,restoreResultViewport} from './result-tables.js';
@@ -259,3 +261,5 @@ function previewQuestion(q){
 }
 
 window.matchMedia('(max-width:600px)').addEventListener('change',()=>{if(S.view==='play')render();});
+
+installThemeColors(KD_THEME_COLORS,()=>S.user?.id||'');

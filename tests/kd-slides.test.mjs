@@ -51,3 +51,5 @@ test('short landscape budget includes controls and wide fullscreen has an exit r
  assert.match(js,/slideStageBudget\(height,chrome\)/);assert.match(js,/resize.observe\(\$\('\.kd-slides-foot'\)\)/);assert.match(css,/grid-template-columns:minmax\(0,1fr\) 104px/);
  assert.match(js,/a==='fullscreen'\|\|a==='fullscreen-exit'/);
 });
+
+test('slides use one shared color picker instead of fixed swatches',async()=>{const h=slidesControls();assert.match(h,/data-slides-action="palette"/);assert.doesNotMatch(h,/data-slides-color=/);const {readFileSync}=await import('node:fs');const js=readFileSync(new URL('../src/kd-slides.js',import.meta.url),'utf8');assert.match(js,/openNoteColors\(\{title:kind/);assert.match(js,/mount:host/);assert.match(js,/inkColors\[tool\]/);assert.match(js,/paletteDialog\?\.open/);});
