@@ -10,10 +10,13 @@ export function elapsedLabel(ms){const s=Math.max(0,Math.floor(ms/1000));return 
 export function slideReadingMode(choice,portrait,fullscreen,compact=true){
  if(!compact)return 'fit';
  if(['fit','width','read'].includes(choice))return choice;
- return fullscreen?'fit':portrait?'read':'width';
+ return fullscreen?'fit':portrait?'read':'fit';
 }
 export function slideReadingFit(w,h,availableW,availableH,mode='fit',zoom=1){
  if(mode==='fit')return slideFit(w,h,availableW,availableH,zoom);
  const width=availableW*(mode==='read'?1.5:1)*zoom;
  return {scale:width/w,width,height:width*h/w};
 }
+
+// Inline landscape: reserve the measured controls, not a fixed percentage of the screen.
+export function slideStageBudget(viewportHeight,chromeHeight,margin=8){return Math.max(96,Math.floor(viewportHeight-chromeHeight-margin));}

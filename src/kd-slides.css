@@ -125,8 +125,7 @@
  .kd-slides:fullscreen .kd-slides-mobile-reading,.kd-slides.kd-slides-expanded .kd-slides-mobile-reading{display:none}
 }
 
-/* Inline mobile landscape uses the natural slide height. Only the presentation
-   fullscreen is constrained to the remaining viewport height. */
+/* Compact mobile footer. */
 .kd-slides .kd-slides-quick [data-slides-action=reading-mode]{display:none}
 .kd-slides .kd-slides-rotate-hint{display:none}
 @container(max-width:850px){
@@ -137,12 +136,8 @@
  .kd-slides .kd-slides-stage{min-height:0}
  .kd-slides .kd-slides-rotate-hint{grid-column:1/-1;grid-row:6;justify-content:center}
 }
-@media(orientation:landscape){
- @container(max-width:850px){
-  .kd-slides:not(:fullscreen):not(.kd-slides-expanded) .kd-slides-stage{height:auto;max-height:none;aspect-ratio:var(--kd-slides-page-ratio,var(--kd-slides-ratio,16/9));padding:4px}
-  .kd-slides:not(:fullscreen):not(.kd-slides-expanded)[data-reading-mode=read] .kd-slides-stage{aspect-ratio:var(--kd-slides-reading-ratio,16/13.5)}
- }
-}
+/* Landscape with enough vertical space retains the ordinary aspect-ratio layout.
+   Short viewports use measured chrome height below. */
 @media(orientation:portrait) and (max-width:850px){
  .kd-slides[data-wide-slide=true][data-tools-open=true]:not(:fullscreen):not(.kd-slides-expanded) .kd-slides-rotate-hint{display:flex}
  .kd-slides:not([data-tools-open=true]) .kd-slides-rotate-hint{display:none}
@@ -162,3 +157,57 @@
  .kd-slides .kd-slides-rotate-hint{grid-row:7}
 }
 .kd-slides:fullscreen .kd-slides-stage,.kd-slides.kd-slides-expanded .kd-slides-stage{height:auto;max-height:none;min-height:0;aspect-ratio:auto;flex:1 1 0;padding:0}
+
+/* The slide and navigation must fit together on short landscape screens.
+   Fullscreen wide phones use the spare horizontal space for a control rail. */
+.kd-slides [data-slides-action=fullscreen-exit]{display:none}
+@media(orientation:landscape) and (max-height:500px){
+ .kd-slides:not(:fullscreen):not(.kd-slides-expanded) .kd-slides-stage{
+  height:auto;min-height:0;max-height:var(--kd-slide-height-budget,calc(100svh - 88px));aspect-ratio:var(--kd-slides-page-ratio,var(--kd-slides-ratio,16/9));padding:2px
+ }
+ .kd-slides .kd-slides-head{padding:3px 6px;gap:4px}
+ .kd-slides .kd-slides-head .kd-slides-brand{font-size:.85rem;gap:3px}
+ .kd-slides .kd-slides-head .kd-slides-brand svg{width:19px;height:19px}
+ .kd-slides .kd-slides-head button,.kd-slides .kd-slides-foot button{min-height:32px;min-width:34px;padding:3px 6px}
+ .kd-slides .kd-slides-head button svg,.kd-slides .kd-slides-foot button svg{width:17px;height:17px}
+ .kd-slides .kd-slides-head .kd-slides-show span{font-size:.72rem}
+ .kd-slides .kd-slides-head [data-slides-action=original] svg{display:block}
+ .kd-slides .kd-slides-head [data-slides-action=original] span{display:none}
+ .kd-slides .kd-slides-foot{grid-template-columns:minmax(0,1fr) auto;gap:3px 5px;padding:3px 5px}
+ .kd-slides .kd-slides-nav{grid-column:1;grid-row:2;justify-self:start;gap:4px}
+ .kd-slides .kd-slides-nav input{width:44px;min-height:32px;box-sizing:border-box}
+ .kd-slides .kd-slides-actions{display:contents}
+ .kd-slides .kd-slides-quick{grid-column:2;grid-row:2;justify-self:end;gap:4px}
+ .kd-slides .kd-slides-quick [data-slides-action=reading-mode],.kd-slides .kd-slides-more{display:inline-flex}
+ .kd-slides .kd-slides-more span,.kd-slides .kd-slides-rotate-hint{display:none}
+ .kd-slides .kd-slides-tools{grid-column:1/-1;grid-row:3;max-height:70px;overflow:auto}
+ .kd-slides .kd-slides-zoom{grid-column:1/-1;grid-row:4;justify-content:center}
+ .kd-slides .kd-slides-colors{grid-column:1/-1;grid-row:5}
+ .kd-slides:not([data-tools-open=true]) .kd-slides-tools,.kd-slides:not([data-tools-open=true]) .kd-slides-zoom,.kd-slides:not([data-tools-open=true]) .kd-slides-colors{display:none}
+ .kd-slides .kd-slides-thumbs{max-height:64px}
+ .kd-slides .kd-slides-thumbs button{flex-basis:76px;width:76px}
+ .kd-slides .kd-slides-thumbs button>span{width:65px;height:34px}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-aspect-ratio:2/1){
+ .kd-slides:fullscreen:not([data-external=true]) .kd-slides-head,.kd-slides.kd-slides-expanded:not([data-external=true]) .kd-slides-head{display:none}
+ .kd-slides:fullscreen:not([data-external=true]) .kd-slides-view,.kd-slides.kd-slides-expanded:not([data-external=true]) .kd-slides-view{
+  display:grid;grid-template-columns:minmax(0,1fr) 104px;grid-template-rows:minmax(0,1fr) auto;gap:0
+ }
+ .kd-slides:fullscreen:not([data-external=true]) .kd-slides-stage,.kd-slides.kd-slides-expanded:not([data-external=true]) .kd-slides-stage{
+  grid-column:1;grid-row:1;width:100%;height:100%;max-height:none;min-height:0;aspect-ratio:auto;padding:2px
+ }
+ .kd-slides:fullscreen:not([data-external=true]) .kd-slides-foot,.kd-slides.kd-slides-expanded:not([data-external=true]) .kd-slides-foot{
+  grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px;gap:5px
+ }
+ .kd-slides:fullscreen .kd-slides-progress,.kd-slides.kd-slides-expanded .kd-slides-progress{flex:0 0 3px}
+ .kd-slides:fullscreen .kd-slides-nav,.kd-slides.kd-slides-expanded .kd-slides-nav{display:grid;grid-template-columns:1fr 1fr;gap:4px;justify-content:center}
+ .kd-slides:fullscreen .kd-slides-nav label,.kd-slides.kd-slides-expanded .kd-slides-nav label{grid-column:1/-1;grid-row:1;justify-content:center}
+ .kd-slides:fullscreen .kd-slides-quick,.kd-slides.kd-slides-expanded .kd-slides-quick{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ .kd-slides:fullscreen .kd-slides-quick [data-slides-action=fullscreen-exit],.kd-slides.kd-slides-expanded .kd-slides-quick [data-slides-action=fullscreen-exit]{display:inline-flex;grid-column:1/-1;background:#fff0c8;color:#684807;border-color:#e4bf62}
+ .kd-slides:fullscreen .kd-slides-quick [data-slides-action=reading-mode] span,.kd-slides.kd-slides-expanded .kd-slides-quick [data-slides-action=reading-mode] span{display:none}
+ .kd-slides:fullscreen .kd-slides-tools,.kd-slides.kd-slides-expanded .kd-slides-tools{max-height:none;flex-wrap:wrap;overflow:visible}
+ .kd-slides:fullscreen .kd-slides-zoom,.kd-slides.kd-slides-expanded .kd-slides-zoom{flex-wrap:wrap}
+ .kd-slides:fullscreen .kd-slides-zoom [data-slides-action=fit],.kd-slides.kd-slides-expanded .kd-slides-zoom [data-slides-action=fit]{order:-1;width:100%}
+ .kd-slides:fullscreen .kd-slides-colors,.kd-slides.kd-slides-expanded .kd-slides-colors{flex-wrap:wrap}
+ .kd-slides:fullscreen .kd-slides-thumbs,.kd-slides.kd-slides-expanded .kd-slides-thumbs{grid-column:1/-1;grid-row:2}
+}
