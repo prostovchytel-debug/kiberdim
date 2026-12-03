@@ -37,6 +37,7 @@ function mount(host,scope){
  function closeLoad(){generation++;renderId++;clearTimeout(loadTimer);cancel(renderTask);cancel(nextTask);cancelThumbs();const t=load;load=null;doc=null;if(t)Promise.resolve(t.destroy()).catch(()=>{});}
  function stopTimer(){if(runningAt!==null){elapsed+=Date.now()-runningAt;runningAt=null;}clearInterval(interval);interval=null;}
  function fallback(reason=''){
+  if(paletteDialog?.open)paletteDialog.close();paletteDialog?.remove();paletteDialog=null;
   closeLoad();externalMode=true;host.dataset.external='true';view.hidden=true;external.hidden=false;message(reason);original.hidden=!host.dataset.slidesUrl;original.innerHTML=svg('presentation')+'<span>Спробувати KD Slides</span>';original.setAttribute('aria-label','Спробувати KD Slides');original.title='Спробувати KD Slides';original.dataset.slidesAction='retry';head.querySelector('[data-slides-action=teacher]').hidden=true;head.querySelector('[data-slides-action=theme]').hidden=true;stopTimer();resize?.disconnect();
   if(!external.childElementCount&&host.dataset.slidesFallback){const f=document.createElement('iframe');f.title=host.dataset.slidesTitle;f.referrerPolicy='no-referrer';f.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation allow-popups');f.setAttribute('allow','fullscreen');f.allowFullscreen=true;f.src=host.dataset.slidesFallback;external.append(f);}
   if(!external.childElementCount)message('Для цього джерела доступне посилання «Відкрити оригінал» під плеєром.');
