@@ -8,6 +8,7 @@ test('Chromium: language editor, highlighting and editable flowchart round trip'
  symlinkSync(resolve('src'),join(dir,'src'),'dir');mkdirSync(join(dir,'vendor'));
  const {build}=await import('esbuild');await build({entryPoints:['scripts/kd-code-engine.js'],outfile:join(dir,'vendor','kd-code-engine.js'),bundle:true,format:'esm',target:'es2022'});
  const script=String.raw`
+import './vendor/kd-code-engine.js';
 import {mountCodeEditors,codeHTML} from './src/kd-code-ui.js';
 import {writeCode,readCode} from './src/kd-code-model.js';
 const check=(c,m)=>{if(!c)throw Error(m)},wait=ms=>new Promise(r=>setTimeout(r,ms)),out=document.querySelector('#result'),root=document.querySelector('#editor'),view=document.querySelector('#viewer');
