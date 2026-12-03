@@ -49,3 +49,5 @@ if(mathLicense)await cp('node_modules/mathlive/'+mathLicense,'dist/vendor/mathli
 
 import {build as bundle} from 'esbuild';
 await bundle({entryPoints:['scripts/kd-code-engine.js'],outfile:'dist/vendor/kd-code-engine.js',bundle:true,format:'esm',minify:true,legalComments:'linked',target:'es2022'});
+// Fail deployment on module initialization errors, not just syntax errors.
+const codeEngine=await import('../dist/vendor/kd-code-engine.js');if(typeof codeEngine.createEditor!=='function'||typeof codeEngine.highlight!=='function')throw Error('KD Code engine exports missing');
