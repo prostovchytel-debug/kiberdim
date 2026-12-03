@@ -1,3 +1,4 @@
+import {languages as codeLanguages,writeCode} from './kd-code-model.js';
 import {mountCodeEditors} from './kd-code-ui.js';
 import {countFacet,optionMarkup} from './filter-panel.js';
 import {modeLabel} from './diagnostic-mode-ui.js';
@@ -56,7 +57,7 @@ export function materialTools({S,api,render,toast,modal,brand}){
  case 'mat-edit':await leave();current=(await api('materialGet',{id})).material;if(!editable(current,S.user)){draw();throw Error('Редагувати може лише автор.');}edit=structuredClone(current);dirty=false;draw();break;
  case 'mat-save':await save(true);break;
  case 'mat-preview':if(edit.blocks.some(b=>b.type==='video'))await refreshVideoPolicy(api);modal(materialHTML({...edit,author_name:S.user.name,blocks:edit.blocks.map(b=>{const s=S.sessions.find(s=>s.id===b.testSessionId&&!s.moderated_at&&['active','paused'].includes(s.status));return s?{...b,testCode:s.code,testMode:s.mode,testTitle:s.title}:b;})}));break;
- case 'mat-add':if(edit.blocks.length>=60)throw Error('Максимум 60 блоків.');{const x=blankBlock(el.dataset.type);if(x.type==='columns')x.mobile='stack';x.credit.author=S.user.name;edit.blocks.push(x);}changed();draw();break;
+ case 'mat-add':if(edit.blocks.length>=60)throw Error('Максимум 60 блоків.');{const x=blankBlock(el.dataset.type);if(x.type==='code'&&Object.hasOwn(codeLanguages,el.dataset.codeLanguage))x.text=writeCode({language:el.dataset.codeLanguage,source:''});if(x.type==='columns')x.mobile='stack';x.credit.author=S.user.name;edit.blocks.push(x);}changed();draw();break;
  case 'mat-move':edit.blocks=moveBlock(edit.blocks,b.id,Number(el.dataset.dir));changed();draw();break;
  case 'mat-duplicate':edit.blocks=duplicateBlock(edit.blocks,b.id);changed();draw();break;
  case 'mat-remove':if(confirm(b.type==='columns'?'Видалити мультиблок разом з усім його вмістом?':'Видалити цей блок?')){edit.blocks=removeBlock(edit.blocks,b.id);changed();draw();}break;

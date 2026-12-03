@@ -9,7 +9,7 @@ export function codeHTML(b){const d=readCode(b.text);if(d.language==='algorithm'
 if(typeof customElements!=='undefined'&&!customElements.get('kd-code-view'))customElements.define('kd-code-view',class extends HTMLElement{
  connectedCallback(){if(this.ready)return;this.ready=true;const pre=this.querySelector('pre'),source=pre?.textContent||'',button=this.querySelector('[data-copy-code]');if(!pre)return;button.onclick=async()=>{try{await navigator.clipboard.writeText(source);button.textContent='Скопійовано';}catch{button.textContent='Виділіть код вручну';}};if(this.dataset.language!=='plain')engine().then(m=>{if(this.isConnected)m.highlight(pre.querySelector('code'),source,this.dataset.language);}).catch(()=>{});}
 });
-export function mountCodeEditors(blocks,onChange){for(const slot of document.querySelectorAll('[data-kd-code-editor]')){if(slot.dataset.mounted)return;const b=blocks.find(x=>x.id===slot.closest('[data-block-id]')?.dataset.blockId);if(!b)continue;slot.dataset.mounted='true';const el=document.createElement('kd-code-edit');slot.append(el);el.setup(b,onChange);}}
+export function mountCodeEditors(blocks,onChange){for(const slot of document.querySelectorAll('[data-kd-code-editor]')){if(slot.dataset.mounted)continue;const b=blocks.find(x=>x.id===slot.closest('[data-block-id]')?.dataset.blockId);if(!b)continue;slot.dataset.mounted='true';const el=document.createElement('kd-code-edit');slot.append(el);el.setup(b,onChange);}}
 if(typeof customElements!=='undefined'&&!customElements.get('kd-code-edit'))customElements.define('kd-code-edit',class extends HTMLElement{
  setup(b,onChange){
   let d=readCode(b.text),editor=null,epoch=0,selected='',uid='edit-'+(++unique);
