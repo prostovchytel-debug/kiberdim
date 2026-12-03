@@ -6,3 +6,12 @@ export function slideNumber(n,count){return Math.min(Math.max(1,count),Math.max(
 export function pointDistance(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,t=dx||dy?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy))):0;return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);}
 export function hitStroke(stroke,p,r=.025){return stroke.points.some((a,i)=>pointDistance(p,a,stroke.points[i+1]||a)<=r);}
 export function elapsedLabel(ms){const s=Math.max(0,Math.floor(ms/1000));return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');}
+
+export function slideReadingMode(choice,portrait,fullscreen){
+ return ['fit','width','read'].includes(choice)?choice:portrait&&!fullscreen?'read':'fit';
+}
+export function slideReadingFit(w,h,availableW,availableH,mode='fit',zoom=1){
+ if(mode==='fit')return slideFit(w,h,availableW,availableH,zoom);
+ const width=availableW*(mode==='read'?1.5:1)*zoom;
+ return {scale:width/w,width,height:width*h/w};
+}
