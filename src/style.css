@@ -744,3 +744,9 @@ a.brand img.brand-full{width:104px;height:104px;object-fit:contain}.app-shell .b
 #modal>.modal-close:active{transform:scale(.94)}
 @media(max-width:600px){#modal>.modal-close{right:2px}}
 @media(prefers-reduced-motion:reduce){#modal>.modal-close,#modal>.modal-close .kd-close-hex,#modal>.modal-close .kd-close-shape{transition:none}#modal>.modal-close:hover,#modal>.modal-close:active{transform:none}}
+
+/* Protect only the student attempt, not teacher previews, materials or final reports. */
+.player[data-kd-copy-protected],.player[data-kd-copy-protected] *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.player[data-kd-copy-protected] :is(textarea,input,[contenteditable]:not([contenteditable=false])){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.player[data-kd-copy-protected] img:not([draggable=true]){-webkit-user-drag:none}
+.player[data-kd-copy-protected] [data-drag] img{pointer-events:none}
