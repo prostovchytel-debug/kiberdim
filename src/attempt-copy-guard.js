@@ -5,8 +5,8 @@ export function protectAttempt(p,review=false){
 export function clipboardShortcut(e){
  if(e.altKey||e.isComposing)return false;
  const key=String(e.key||'').toLowerCase(),code=e.code;
- return ((e.ctrlKey||e.metaKey)&&(['c','x','с','ч'].includes(key)||['KeyC','KeyX'].includes(code)))||
-  (e.ctrlKey&&!e.metaKey&&key==='insert')||(e.shiftKey&&!e.ctrlKey&&!e.metaKey&&key==='delete');
+ return Boolean(((e.ctrlKey||e.metaKey)&&(['c','x','с','ч'].includes(key)||['KeyC','KeyX'].includes(code)))||
+  (e.ctrlKey&&!e.metaKey&&key==='insert')||(e.shiftKey&&!e.ctrlKey&&!e.metaKey&&key==='delete'));
 }
 const editable='textarea,input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),[contenteditable]:not([contenteditable=false])';
 const installed=new WeakMap();
