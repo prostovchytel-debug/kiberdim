@@ -1,3 +1,4 @@
+import {shieldSettings} from './shield-model.js';
 // Session-local overrides; legacy sessions keep their original behavior.
 export function sessionTiming(data){
  const mode=data.timerMode==='total'?'total':data.timerMode==='none'?'none':data.timerMode==='question'?'question':data.timer?'question':'none';
@@ -8,7 +9,8 @@ export function applyLaunchOptions(data,options){
  if(typeof options!=='object'||Array.isArray(options)||!['question','total','none'].includes(options.timerMode)||typeof options.feedback!=='boolean')throw Error('Перевірте налаштування сеансу.');
  const total=options.totalSeconds;
  if(options.timerMode==='total'&&(!Number.isInteger(total)||total<60||total>14400||total%60!==0))throw Error('Загальний час: від 1 до 240 хвилин.');
- return {...data,timerMode:options.timerMode,timer:options.timerMode!=='none',totalSeconds:options.timerMode==='total'?total:null,feedback:options.feedback};
+ const extra={};if(options.shield!==undefined){const s=options.shield;if(!s||typeof s!=='object'||Array.isArray(s)||['copy','paste','fullscreen'].some(k=>typeof s[k]!=='boolean'))throw Error('Перевірте налаштування KD Shield.');extra.shield=shieldSettings({shield:s});}for(const key of ['shuffleQuestions','shuffleAnswers'])if(options[key]!==undefined){if(typeof options[key]!=='boolean')throw Error('Перевірте налаштування перемішування.');extra[key]=options[key];}
+ return {...data,...extra,timerMode:options.timerMode,timer:options.timerMode!=='none',totalSeconds:options.timerMode==='total'?total:null,feedback:options.feedback};
 }
 export function remainingTime(data,attempt,now){
  const timing=sessionTiming(data);

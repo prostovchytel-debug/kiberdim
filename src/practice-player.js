@@ -1,10 +1,11 @@
+import {shieldSettings} from './shield-model.js';
 import {scoreQuestion,report,publicQuestion} from './practice-domain.js';
 import {studentReport} from './diagnostics-model.js';
 // The player never transmits its answer, score, or completion state.
 export function createPractice({test,questions}){
  if(!test||!Array.isArray(questions)||!questions.length)throw Error('У тренуванні немає завдань.');
  const id=crypto.randomUUID(),answers=[];let index=0;
- function state(){const done=index===questions.length,base={id,title:test.title,subject:test.subject,status:'active',mode:'practice',done,index,count:questions.length,timer:false,timerMode:'none',feedback:true,scale:test.scale,name:'',className:'',remainingMs:0};
+ function state(){const done=index===questions.length,base={id,title:test.title,subject:test.subject,status:'active',mode:'practice',shield:shieldSettings(test),done,index,count:questions.length,timer:false,timerMode:'none',feedback:true,scale:test.scale,name:'',className:'',remainingMs:0};
  return done?{...base,result:studentReport(report(test,questions,answers))}:{...base,question:publicQuestion(questions[index])};}
  function request(action,b={}){
  if(action==='state')return state();if(action==='attemptStatus')return {status:'active',done:index===questions.length};
